@@ -1,0 +1,12 @@
+# Datos personales: NUNCA al repositorio
+PRIVADO/
+*_anonimizado/
+notas_con_nombres_*.csv
+*_RELLENA.csv
+Calificaciones-*.csv
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/

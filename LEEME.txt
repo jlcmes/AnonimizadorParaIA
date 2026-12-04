@@ -1,0 +1,49 @@
+ANONIMIZADOR DE ENTREGAS DE AULES - v0.2 (EN PRUEBAS)
+=====================================================
+Uselo bajo su propia responsabilidad. Pensado para Aules (GVA): no se ha
+probado en otras plataformas Moodle. Lea README.md (descargo de
+responsabilidad y base legal).
+
+PRIMERA VEZ - WINDOWS
+1. Descomprime este ZIP (boton derecho > Extraer todo...) en Documentos.
+2. Doble clic en instalar.bat. Instala Python si hace falta y crea en el
+   Escritorio los iconos "Anonimizar Aules" y "Preparar notas".
+   Si sale "Windows protegio su PC": Mas informacion > Ejecutar de todas formas.
+
+PRIMERA VEZ - LLIUREX / LINUX
+1. Descomprime este ZIP en tu carpeta personal (por ejemplo Documents).
+2. Entra en la carpeta, clic derecho en un hueco > Abrir un terminal aqui
+   (o pulsa F4 en Dolphin) y escribe:
+       bash instalar.sh
+3. Si pide contrasena, es la de tu usuario (no se ve al escribirla).
+4. Se crean los iconos "Anonimizar Aules" y "Preparar notas" en el
+   Escritorio y en el menu. Si el Escritorio pregunta, marca los iconos
+   como ejecutables / de confianza.
+   Tambien puedes usar: clic derecho en el archivo > Abrir con > ...
+
+CADA TAREA (igual en los dos sistemas)
+1. Aules: descarga todas las entregas (ZIP).
+2. Arrastra el ZIP sobre "Anonimizar Aules". Se abre la carpeta _anonimizado.
+3. Sube a la IA 00_todas_las_entregas.md, el enunciado y la rubrica, y pide
+   las notas en un archivo notas.csv con columnas codigo;nota;comentario.
+4. Aules: descarga la "hoja de calificaciones fuera de linea" de la tarea.
+5. Arrastra A LA VEZ notas.csv y esa hoja sobre "Preparar notas".
+   Obtienes la hoja rellena (_RELLENA.csv) y un listado con nombres.
+6. Revisa las notas y sube la hoja rellena a Aules.
+7. Acepta borrar la tabla de correspondencia y borra el ZIP de Aules
+   y el listado con nombres.
+
+CODIGOS Y TABLA PRIVADA
+Cada vez que anonimizas, los alumnos reciben codigos aleatorios nuevos
+(A473, A118...). La tabla codigo-alumno de cada tarea se guarda en la
+carpeta PRIVADO. NO la subas nunca. Se borra cuando ya no hace falta:
+"Preparar notas" lo ofrece al terminar y "Anonimizar Aules" avisa de las
+tablas con mas de 30 dias.
+
+LIMITES
+- Imagenes y capturas no se incluyen.
+- PDF escaneados, .doc antiguos, .pptx, .xlsx y .rar no se convierten (avisa).
+- No detecta nombres de personas que no han entregado la tarea.
+- Solo probado con Aules (GVA). En otras plataformas Moodle puede no funcionar.
+- Con "Envios anonimos" activado en Aules, las entregas salen como P123456 y
+  "Preparar notas" las rellena sin necesidad de tabla.

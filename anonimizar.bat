@@ -1,0 +1,51 @@
+@echo off
+setlocal EnableExtensions
+chcp 65001 >nul
+title Anonimizador de Aules
+
+if not exist "%~dp0anonimizar_aules.py" (
+  echo [X] Primero descomprime el ZIP del programa y ejecuta instalar.bat.
+  pause
+  exit /b 1
+)
+
+call :buscar_python
+if not defined PYCMD (
+  echo [X] No encuentro Python. Ejecuta primero instalar.bat.
+  pause
+  exit /b 1
+)
+
+if "%~1"=="" (
+  echo.
+  echo  Arrastra el ZIP de entregas de Aules encima de este icono.
+  echo  ^(No hace falta abrirlo con doble clic.^)
+  echo.
+  pause
+  exit /b 0
+)
+
+:siguiente
+if "%~1"=="" goto fin
+echo.
+echo ==================================================
+echo  Procesando: %~nx1
+echo ==================================================
+%PYCMD% "%~dp0anonimizar_aules.py" "%~1"
+shift
+goto siguiente
+
+:fin
+echo.
+pause
+exit /b 0
+
+:buscar_python
+set "PYCMD="
+py -3 -c "import sys;sys.exit(0 if sys.version_info>=(3,9) else 1)" >nul 2>nul && set "PYCMD=py -3"
+if defined PYCMD exit /b 0
+for /d %%D in ("%LOCALAPPDATA%\Programs\Python\Python3*") do if exist "%%D\python.exe" set "PYCMD="%%D\python.exe""
+if not defined PYCMD exit /b 0
+%PYCMD% -c "import sys;sys.exit(0 if sys.version_info>=(3,9) else 1)" >nul 2>nul
+if errorlevel 1 set "PYCMD="
+exit /b 0
