@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Preparar notas v0.2 (en pruebas) - lanzador para Linux
+# Preparar notas v0.3 (en pruebas) - lanzador para Linux
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 PY="$DIR/.venv/bin/python"
 pausa() { echo; read -rp "Pulsa Intro para cerrar..." _ || true; }

@@ -4,6 +4,10 @@
 Anonimizador de entregas de Aules (Moodle) -> Markdown
 =======================================================
 
+Seudonimiza durante la corrección y anonimiza al terminar: cuando
+preparar_notas devuelve los nombres a las notas, destruye la tabla y lo que
+recibió la IA queda anónimo.
+
 Coge el ZIP de "Descargar todas las entregas" de una tarea de Aules y genera,
 para cada alumno, un archivo .md con todas sus entregas convertidas a texto y
 anonimizadas (nombres, apellidos, usuarios, emails, DNI/NIE y teléfonos).
@@ -11,13 +15,14 @@ anonimizadas (nombres, apellidos, usuarios, emails, DNI/NIE y teléfonos).
 Cada ejecución asigna códigos ALEATORIOS nuevos (A473, A118...), distintos en
 cada tarea, para que no se puedan enlazar las entregas de un alumno a lo largo
 del curso. La tabla código-alumno de esa tarea se guarda SOLO en tu ordenador,
-en la carpeta PRIVADO junto a este script. Bórrala cuando hayas puesto las notas
-(preparar_notas te lo ofrece al terminar).
+en la carpeta PRIVADO junto a este script (solo legible por tu usuario en Linux).
+preparar_notas la BORRA al devolver los nombres a las notas, y este script
+borra automáticamente las tablas con más de 30 días.
 
 Uso (Windows: py | Linux: .venv/bin/python):
     py anonimizar_aules.py "Tarea 3-12345.zip"
     py anonimizar_aules.py "Tarea 3-12345.zip" --nia      (borra también números de 8 cifras)
-    py anonimizar_aules.py "Tarea 3-12345.zip" --dias 45  (aviso de tablas con más de 45 días)
+    py anonimizar_aules.py "Tarea 3-12345.zip" --dias 45  (borra tablas con más de 45 días)
     py anonimizar_aules.py carpeta_ya_descomprimida
 
 Formatos: .docx .odt .rtf .html .pdf (con texto), código y texto plano
@@ -39,7 +44,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-__version__ = "0.2"  # versión en pruebas
+__version__ = "0.3"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PRIVADO_DIR = SCRIPT_DIR / "PRIVADO"
 
@@ -267,9 +272,36 @@ def codigos_aleatorios(n: int):
     return [f"A{x}" for x in random.SystemRandom().sample(range(100, 1000), n)]
 
 
+def borrado_seguro(ruta: Path):
+    """Sobrescribe el archivo con datos aleatorios antes de borrarlo.
+    En discos SSD no garantiza la destrucción física, pero evita que se
+    recupere con herramientas comunes de recuperación de archivos."""
+    try:
+        tam = ruta.stat().st_size
+        with ruta.open("r+b") as f:
+            for _ in range(2):
+                f.seek(0)
+                f.write(os.urandom(max(tam, 1)))
+                f.flush()
+                os.fsync(f.fileno())
+            f.truncate(0)
+        anonimo = ruta.with_name(f".borrado_{os.urandom(6).hex()}")
+        ruta.rename(anonimo)
+        anonimo.unlink()
+    except FileNotFoundError:
+        pass
+    except OSError:
+        ruta.unlink(missing_ok=True)
+
+
 def guardar_tabla(ruta: Path, filas):
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    with ruta.open("w", encoding="utf-8-sig", newline="") as f:
+    if os.name == "posix":
+        os.chmod(ruta.parent, 0o700)          # carpeta PRIVADO solo para tu usuario
+    if ruta.exists():
+        borrado_seguro(ruta)                   # una tabla anterior de la misma tarea
+    fd = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(["codigo", "alumno"])
         w.writerows(sorted(filas, key=lambda r: clave(r[1])))
@@ -285,21 +317,17 @@ def preguntar_si(texto: str) -> bool:
 
 
 def revisar_tablas_antiguas(dias: int, excepto: Path):
-    if not PRIVADO_DIR.exists():
+    if dias <= 0 or not PRIVADO_DIR.exists():
         return
     limite = time.time() - dias * 86400
     viejas = [t for t in PRIVADO_DIR.glob("*.csv")
               if t.resolve() != excepto.resolve() and t.stat().st_mtime < limite]
     if not viejas:
         return
-    print(f"\nHay {len(viejas)} tabla(s) de correspondencia con más de {dias} días:")
+    print(f"\nBorrando {len(viejas)} tabla(s) de correspondencia con más de {dias} días:")
     for t in viejas:
-        print("   -", t.name)
-    print("Si ya pusiste esas notas en Aules, ya no hacen falta.")
-    if preguntar_si("¿Borrarlas ahora?"):
-        for t in viejas:
-            t.unlink(missing_ok=True)
-        print("Tablas borradas.")
+        borrado_seguro(t)
+        print("   -", t.name, "(borrada)")
 
 
 # --------------------------------------------------------------------------
@@ -342,7 +370,7 @@ def main():
     ap.add_argument("origen", help="ZIP descargado de Aules (o carpeta ya descomprimida)")
     ap.add_argument("-o", "--salida", help="Carpeta de salida (por defecto, junto al ZIP)")
     ap.add_argument("--dias", type=int, default=30,
-                    help="Avisar de tablas privadas con más de N días (por defecto 30)")
+                    help="Borra las tablas privadas con más de N días (por defecto 30; 0 = no borrar)")
     ap.add_argument("--nia", action="store_true",
                     help="Borra también cualquier número de 8 cifras (NIA)")
     args = ap.parse_args()
@@ -428,6 +456,12 @@ def main():
         print("\nConsejo: abre 00_todas_las_entregas.md y échale un vistazo rápido antes de subirlo.")
         abrir_carpeta(salida)
         revisar_tablas_antiguas(args.dias, ruta_tabla)
+        if origen.is_file() and origen.suffix.lower() == ".zip":
+            print("\nEl ZIP original de Aules contiene los nombres y ya no hace falta")
+            print("(las entregas siguen en Aules).")
+            if preguntar_si(f"¿Borrar {origen.name}?"):
+                origen.unlink(missing_ok=True)
+                print("ZIP original borrado.")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

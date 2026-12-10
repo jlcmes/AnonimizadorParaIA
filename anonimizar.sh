@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Anonimizador de Aules v0.2 (en pruebas) - lanzador para Linux
+# Anonimizador de Aules v0.3 (en pruebas) - lanzador para Linux
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 PY="$DIR/.venv/bin/python"
 pausa() { echo; read -rp "Pulsa Intro para cerrar..." _ || true; }

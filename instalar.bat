@@ -15,7 +15,7 @@ if not exist "%~dp0anonimizar_aules.py" (
 )
 
 echo ==================================================
-echo    INSTALADOR DEL ANONIMIZADOR DE AULES v0.2 (en pruebas)
+echo    INSTALADOR DEL ANONIMIZADOR DE AULES v0.3 (en pruebas)
 echo    No cierres esta ventana hasta que ponga LISTO
 echo ==================================================
 echo.

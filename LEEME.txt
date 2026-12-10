@@ -1,4 +1,4 @@
-ANONIMIZADOR DE ENTREGAS DE AULES - v0.2 (EN PRUEBAS)
+ANONIMIZADOR DE ENTREGAS DE AULES - v0.3 (EN PRUEBAS)
 =====================================================
 Uselo bajo su propia responsabilidad. Pensado para Aules (GVA): no se ha
 probado en otras plataformas Moodle. Lea README.md (descargo de
@@ -28,17 +28,23 @@ CADA TAREA (igual en los dos sistemas)
    las notas en un archivo notas.csv con columnas codigo;nota;comentario.
 4. Aules: descarga la "hoja de calificaciones fuera de linea" de la tarea.
 5. Arrastra A LA VEZ notas.csv y esa hoja sobre "Preparar notas".
-   Obtienes la hoja rellena (_RELLENA.csv) y un listado con nombres.
+   Obtienes la hoja rellena (_RELLENA.csv). La tabla de correspondencia
+   SE BORRA AUTOMATICAMENTE en ese momento.
 6. Revisa las notas y sube la hoja rellena a Aules.
-7. Acepta borrar la tabla de correspondencia y borra el ZIP de Aules
-   y el listado con nombres.
+7. Borra _RELLENA.csv, el listado con nombres (si se creo) y el ZIP de Aules.
+   Si tienes que volver a corregir con la IA, anonimiza de nuevo.
+
+SEUDONIMIZA AL CORREGIR, ANONIMIZA AL TERMINAR
+Mientras corriges, la tabla codigo-alumno existe (solo en tu ordenador):
+los datos estan seudonimizados. Al ejecutar "Preparar notas" la tabla se
+destruye y lo que recibio la IA queda ANONIMO.
 
 CODIGOS Y TABLA PRIVADA
 Cada vez que anonimizas, los alumnos reciben codigos aleatorios nuevos
 (A473, A118...). La tabla codigo-alumno de cada tarea se guarda en la
-carpeta PRIVADO. NO la subas nunca. Se borra cuando ya no hace falta:
-"Preparar notas" lo ofrece al terminar y "Anonimizar Aules" avisa de las
-tablas con mas de 30 dias.
+carpeta PRIVADO. NO la subas nunca. Se destruye (sobrescrita y borrada)
+al ejecutar "Preparar notas", y "Anonimizar Aules" borra solo las tablas
+olvidadas con mas de 30 dias.
 
 LIMITES
 - Imagenes y capturas no se incluyen.

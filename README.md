@@ -1,16 +1,18 @@
 # Anonimizador de Aules
 
-![Versión](https://img.shields.io/badge/versión-0.2-orange)
+![Versión](https://img.shields.io/badge/versión-0.3-orange)
 ![Estado](https://img.shields.io/badge/estado-en%20pruebas-red)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 ![Plataforma](https://img.shields.io/badge/plataforma-Windows%20%7C%20LliureX%2FLinux-lightgrey)
 
-Herramienta para el profesorado que **seudonimiza las entregas de Aules** (el Moodle de la Conselleria d'Educació de la Comunitat Valenciana) antes de subirlas a una IA para que ayude a corregir, y que **devuelve después los nombres a las notas** para subirlas a Aules.
+Herramienta para el profesorado que **anonimiza las entregas de Aules** (el Moodle de la Conselleria d'Educació de la Comunitat Valenciana) antes de subirlas a una IA para que ayude a corregir, y que **devuelve después los nombres a las notas** para subirlas a Aules.
+
+**Seudonimiza durante la corrección y anonimiza al terminar.** Mientras corriges, cada alumno tiene un código aleatorio, y solo tú, en tu ordenador, guardas la tabla que dice quién es quién. Cuando devuelves los nombres a las notas, el programa destruye esa tabla. A partir de ese momento, las entregas y las notas que recibió la IA son **anónimas**: nadie, ni siquiera tú, puede relacionarlas con ningún alumno.
 
 Todo el proceso se hace **en el ordenador del docente**. Ni las entregas originales ni la lista de alumnos salen de él.
 
 > [!WARNING]
-> **Versión 0.2 en pruebas.** No se ha probado lo suficiente en entornos reales. Úsala bajo tu propia responsabilidad, revisa siempre el resultado antes de subirlo a cualquier servicio y lee el [descargo de responsabilidad](#descargo-de-responsabilidad).
+> **Versión 0.3 en pruebas.** No se ha probado lo suficiente en entornos reales. Úsala bajo tu propia responsabilidad, revisa siempre el resultado antes de subirlo a cualquier servicio y lee el [descargo de responsabilidad](#descargo-de-responsabilidad).
 >
 > Está pensada para **Aules (GVA)**. **No se ha probado en otras plataformas Moodle**, así que no se sabe cómo funcionará fuera de las plataformas de la GVA.
 
@@ -33,12 +35,14 @@ Aules ──ZIP──▶ Anonimizar Aules ──.md con códigos──▶ IA ─
   - el nombre de un compañero que aparezca en otra entrega.
 - Cambia emails, DNI/NIE y teléfonos por `[EMAIL]`, `[DNI]` y `[TELEFONO]`.
 - Quita las imágenes, que pueden mostrar nombres.
-- Guarda la tabla código-alumno de esa tarea solo en local, en la carpeta `PRIVADO/`.
+- Guarda la tabla código-alumno de esa tarea solo en local, en la carpeta `PRIVADO/` (en Linux, con permisos solo para tu usuario).
+- Borra automáticamente las tablas con más de 30 días y ofrece borrar el ZIP original de Aules.
 
 **Preparar notas**
 - Lee el `notas.csv` que devuelve la IA (`codigo;nota;comentario`).
 - Busca la tabla de esa tarea, vuelve a poner los nombres y rellena la **hoja de calificaciones fuera de línea** de Aules, lista para subirla.
-- Al terminar, ofrece **borrar la tabla de correspondencia**.
+- Al terminar, **borra automáticamente la tabla de correspondencia**: la sobrescribe con datos aleatorios y la elimina. Solo la conserva si la IA ha devuelto códigos que no están en la tabla, que es señal de que se ha elegido mal la tarea.
+- Si algún alumno se queda sin nota o no aparece en la hoja de Aules, genera además un listado con nombres para que no se pierda nada al borrar la tabla.
 
 ## Requisitos
 
@@ -94,13 +98,16 @@ No hace falta saber programar. Dependencias de Python: [`pypandoc_binary`](https
 4. **Aules:** en la tarea, elige *Descargar hoja de calificaciones*. Antes hay que activar en la configuración de la tarea la *Hoja de calificaciones fuera de línea* y los *Comentarios de retroalimentación*.
 5. Arrastra **a la vez** `notas.csv` y la hoja de Aules sobre **Preparar notas**.
 6. Revisa las notas y sube `…_RELLENA.csv` a Aules con *Subir hoja de calificaciones*.
-7. Borra la tabla de correspondencia cuando el programa lo pregunte. Borra también el ZIP de Aules y el listado `notas_con_nombres_*.csv`.
+7. *Preparar notas* ya ha borrado la tabla de correspondencia. Cuando hayas subido las notas, borra el archivo `…_RELLENA.csv`, el listado `notas_con_nombres_*.csv` si se ha creado, y el ZIP de Aules si no lo borraste al anonimizar.
+
+> [!IMPORTANT]
+> Una vez ejecutado *Preparar notas*, la tabla ya no existe. Si necesitas corregir otra vez la misma tarea con la IA, vuelve a anonimizarla desde el principio: se generan códigos nuevos.
 
 Uso desde la línea de comandos:
 
 ```bat
 :: Windows
-py anonimizar_aules.py "Tarea 3-12345.zip" [--nia] [--dias 30] [-o carpeta_salida]
+py anonimizar_aules.py "Tarea 3-12345.zip" [--nia] [--dias 30] [-o carpeta_salida]   # --dias 0: no borrar tablas antiguas
 py preparar_notas.py notas.csv "Calificaciones-...-12345.csv"
 ```
 
@@ -126,17 +133,33 @@ py preparar_notas.py notas.csv "Calificaciones-...-12345.csv"
 
 ## Protección de datos
 
-La herramienta **seudonimiza**, no anonimiza del todo. Mientras el docente conserva la tabla código-alumno, para él los datos siguen siendo personales (RGPD, art. 4.5 y considerando 26). Para quien recibe los datos sin la tabla, el TJUE admite que pueden no serlo si no puede reidentificar a la persona por medios razonables ([C-413/23 P, EDPS v SRB, 4-9-2025](https://curia.europa.eu/juris/documents.jsf?num=C-413/23%20P)). Por eso:
+El proceso tiene dos fases:
 
-- la tabla se queda en local y se recomienda borrarla en cuanto las notas están en Aules (RGPD, art. 5.1.e);
-- los códigos cambian en cada tarea, así que las entregas de un alumno no se pueden enlazar a lo largo del curso;
-- la IA solo propone, y la calificación la decide el docente (Reglamento de IA 2024/1689, anexo III, punto 3.b).
+| Fase | Estado de los datos que tiene la IA | Por qué |
+| --- | --- | --- |
+| Durante la corrección | **Seudonimizados** | Existe la tabla código-alumno, aunque solo en el ordenador del docente (RGPD, art. 4.5 y considerando 26). Para la IA, que no tiene la tabla, el TJUE admite que pueden no ser datos personales si no puede reidentificar a nadie por medios razonables ([C-413/23 P, EDPS v SRB, 4-9-2025](https://curia.europa.eu/juris/documents.jsf?num=C-413/23%20P)) |
+| Al terminar (*Preparar notas*) | **Anónimos** | La tabla se destruye. Los códigos eran aleatorios y distintos en cada tarea, así que ya no existe ninguna forma de relacionar las entregas y las notas que recibió la IA con ningún alumno. Los datos anónimos quedan fuera del RGPD (considerando 26) |
+
+Lo que decide si los datos son seudónimos o anónimos no es el orden de los códigos, sino que exista o no la tabla. Por eso la versión 0.3:
+
+- **destruye la tabla en cuanto se devuelven los nombres a las notas**. La sobrescribe con datos aleatorios y la borra, así que desde ese momento nadie, ni el propio docente, puede relacionar los códigos con los alumnos (RGPD, art. 5.1.e);
+- borra automáticamente cualquier tabla olvidada con más de 30 días;
+- usa códigos aleatorios distintos en cada tarea, así que las entregas de un alumno no se pueden enlazar a lo largo del curso;
+- guarda la tabla solo en local y, en Linux, con permisos solo para el usuario;
+- ofrece borrar el ZIP original de Aules, que contiene los nombres, en cuanto se ha anonimizado;
+- deja que la IA solo proponga: la calificación la decide el docente (Reglamento de IA 2024/1689, anexo III, punto 3.b).
+
+Límites de esta protección:
+
+- El anonimato depende de que **el contenido** de las entregas no identifique al autor: un nombre que el programa no ha detectado o detalles personales lo romperían, con tabla o sin ella. Por eso hay que revisar el archivo antes de subirlo.
+- Las notas que subes a Aules, lógicamente, llevan el nombre del alumno: lo que queda anónimo es lo que tiene la IA.
+- En discos SSD, sobrescribir un archivo no garantiza que se destruya físicamente. Para eso, usa el cifrado de disco del sistema: BitLocker en Windows o LUKS en Linux.
 
 Esta sección es orientativa y **no es asesoramiento jurídico**. Antes de usar la herramienta, el docente debe asegurarse de que su uso es conforme con las instrucciones de su administración educativa y de su centro. En la Generalitat Valenciana, el Delegado de Protección de Datos atiende en dpd@gva.es.
 
 ## Descargo de responsabilidad
 
-Este software, en su **versión 0.2 en pruebas**, se proporciona **"tal cual", sin garantía de ningún tipo**, expresa o implícita, en los términos de la [licencia MIT](LICENSE).
+Este software, en su **versión 0.3 en pruebas**, se proporciona **"tal cual", sin garantía de ningún tipo**, expresa o implícita, en los términos de la [licencia MIT](LICENSE).
 
 - Es una **versión en pruebas**, publicada para que otros docentes la prueben y ayuden a mejorarla. Puede contener errores.
 - **Quien lo usa lo hace bajo su exclusiva responsabilidad.** Le corresponde revisar el resultado antes de subirlo a cualquier servicio externo, comprobar las notas antes de publicarlas y cumplir la normativa de protección de datos y las instrucciones de su administración.
@@ -151,6 +174,7 @@ Los avisos de errores y las propuestas de mejora son bienvenidos en *Issues*. In
 
 ## Historial de versiones
 
+- **0.3** (diciembre de 2026). Anonimiza al terminar: *Preparar notas* destruye la tabla de correspondencia al terminar (sobrescritura y borrado). Se borran automáticamente las tablas de más de 30 días. Se ofrece borrar el ZIP original de Aules. En Linux, la carpeta PRIVADO tiene permisos solo para el usuario. El listado con nombres solo se genera si hace falta.
 - **0.2** (diciembre de 2026). Soporte para LliureX y Linux: instalador `instalar.sh` con entorno propio (`.venv`), lanzadores en el Escritorio y en *Abrir con*. Se abre la carpeta de resultados también en Linux. Aviso de que no se ha probado en plataformas Moodle distintas de Aules.
 - **0.1** (diciembre de 2026). Primera versión en pruebas: anonimización con códigos aleatorios por tarea, conversión a Markdown, *Preparar notas* con la hoja de calificaciones de Aules e instalador automático para Windows.
 

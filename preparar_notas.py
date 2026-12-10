@@ -11,23 +11,26 @@ Recibe (en cualquier orden):
      tarea de Aules (CSV).
 
 Busca en la carpeta PRIVADO la tabla de correspondencia de esa tarea y genera:
-  - notas_con_nombres_<tarea>.csv  (para leer y revisar en Excel)
   - <hoja de Aules>_RELLENA.csv      (lista para subir a Aules, si la diste)
+  - notas_con_nombres_<tarea>.csv  (solo si no diste la hoja o si algún alumno
+                                     no se ha podido rellenar en ella)
 
-Al terminar ofrece borrar la tabla de correspondencia.
+Al terminar BORRA la tabla de correspondencia (la sobrescribe y la elimina),
+salvo que la IA haya devuelto códigos que no están en ella.
 
 Uso:
     py preparar_notas.py notas_IA.csv "Calificaciones-SMR-Tarea 3-12345.csv"
 """
 
 import csv
+import os
 import io
 import re
 import sys
 import unicodedata
 from pathlib import Path
 
-__version__ = "0.2"  # versión en pruebas
+__version__ = "0.3"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PRIVADO_DIR = SCRIPT_DIR / "PRIVADO"
 RE_CODIGO = re.compile(r"\b(?:A\d{3}|P\d+)\b", re.I)
@@ -57,6 +60,28 @@ def preguntar_si(texto: str) -> bool:
         return input(texto + " (s/N): ").strip().lower() in ("s", "si", "sí", "y")
     except EOFError:
         return False
+
+
+def borrado_seguro(ruta: Path):
+    """Sobrescribe el archivo con datos aleatorios antes de borrarlo.
+    En discos SSD no garantiza la destrucción física, pero evita que se
+    recupere con herramientas comunes de recuperación de archivos."""
+    try:
+        tam = ruta.stat().st_size
+        with ruta.open("r+b") as f:
+            for _ in range(2):
+                f.seek(0)
+                f.write(os.urandom(max(tam, 1)))
+                f.flush()
+                os.fsync(f.fileno())
+            f.truncate(0)
+        anonimo = ruta.with_name(f".borrado_{os.urandom(6).hex()}")
+        ruta.rename(anonimo)
+        anonimo.unlink()
+    except FileNotFoundError:
+        pass
+    except OSError:
+        ruta.unlink(missing_ok=True)
 
 
 def elegir(opciones, texto):
@@ -203,21 +228,16 @@ def main():
     tabla.update({c: f"Participante {c[1:]}" for c in notas if c.startswith("P")})
     desconocidos = sorted(set(notas) - set(tabla))
     sin_nota = sorted(set(tabla) - set(notas))
+    if ruta_notas is None:
+        ruta_notas = rutas[0]
 
-    # 1) Archivo legible con nombres
-    destino = ruta_notas.parent
-    legible = destino / f"notas_con_nombres_{ruta_tabla.stem if ruta_tabla else 'envios_anonimos'}.csv"
-    with legible.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f, delimiter=";")
-        w.writerow(["alumno", "codigo", "nota", "comentario"])
-        for cod, alumno in sorted(tabla.items(), key=lambda x: clave(x[1])):
-            nota, com = notas.get(cod, ("", "SIN NOTA DE LA IA"))
-            w.writerow([alumno, cod, nota, com])
-    print(f"Notas con nombres (para revisar): {legible}")
+    if desconocidos:
+        print("[!] Códigos de la IA que no están en la tabla:", ", ".join(desconocidos))
 
-    # 2) Hoja de calificaciones de Aules rellena
+    # 1) Hoja de calificaciones de Aules rellena
+    no_encontrados = []
     if hoja:
-        filas = list(csv.reader(io.StringIO(hoja.lstrip("﻿"))))
+        filas = list(csv.reader(io.StringIO(hoja.lstrip("\ufeff"))))
         cab = filas[0]
         inom = 1
         inota = columna(cab, ["calificacion", "qualificacio", "grade"],
@@ -225,10 +245,10 @@ def main():
         imax = columna(cab, ["maxima", "maxim", "maximum"])
         icom = columna(cab, ["comentario", "comentaris", "retroal", "retroac", "feedback"])
         if inota is None:
-            sys.exit("[X] La hoja de Aules no tiene columna de calificación.")
+            sys.exit("[X] La hoja de Aules no tiene columna de calificación. No se ha borrado nada.")
         coma = any("," in f[imax] for f in filas[1:] if imax is not None and imax < len(f))
         codigo_de = {clave(a): c for c, a in tabla.items()}
-        rellenas, no_encontrados = 0, []
+        rellenas = 0
         for f in filas[1:]:
             if inom >= len(f):
                 continue
@@ -257,21 +277,35 @@ def main():
         if no_encontrados:
             print("   [!] No encontrados en la hoja de Aules:", ", ".join(no_encontrados))
 
-    if desconocidos:
-        print("[!] Códigos de la IA que no están en la tabla:", ", ".join(desconocidos))
+    # 2) Listado con nombres: solo si no hay hoja de Aules o si algo no ha
+    #    podido ir a la hoja (para que no se pierda nada al borrar la tabla)
+    legible = None
+    if not hoja or sin_nota or no_encontrados:
+        legible = ruta_notas.parent / f"notas_con_nombres_{ruta_tabla.stem if ruta_tabla else 'envios_anonimos'}.csv"
+        with legible.open("w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow(["alumno", "codigo", "nota", "comentario"])
+            for cod, alumno in sorted(tabla.items(), key=lambda x: clave(x[1])):
+                nota, com = notas.get(cod, ("", "SIN NOTA DE LA IA: corrígelo a mano"))
+                w.writerow([alumno, cod, nota, com])
+        print(f"Listado con nombres: {legible}")
     if sin_nota:
-        print(f"[!] {len(sin_nota)} alumno(s) sin nota de la IA: revísalos en {legible.name}")
+        print(f"[!] {len(sin_nota)} alumno(s) sin nota de la IA: corrígelos a mano (están en {legible.name}).")
 
     print("\nRevisa las notas antes de subirlas: la calificación la decides tú.")
-    if ruta_tabla is None:
-        return
-    print("\nCuando hayas subido las notas a Aules, la tabla de correspondencia ya no hace falta.")
-    if preguntar_si(f"¿Borrar ahora la tabla {ruta_tabla.name}?"):
-        ruta_tabla.unlink(missing_ok=True)
-        print("Tabla borrada. Las entregas anonimizadas ya no se pueden relacionar con nadie.")
-    else:
-        print("La tabla se conserva. Te avisaré de nuevo cuando tenga más de 30 días.")
-    print("Recuerda borrar también notas_con_nombres_*.csv y el ZIP de Aules cuando termines.")
+
+    # 3) Borrado de la tabla de correspondencia
+    if ruta_tabla is not None:
+        if desconocidos:
+            print("\n[!] NO se ha borrado la tabla porque la IA devolvió códigos que no están en ella.")
+            print("    Comprueba que es la tarea correcta y vuelve a ejecutar Preparar notas.")
+        else:
+            borrado_seguro(ruta_tabla)
+            print(f"\nTabla de correspondencia {ruta_tabla.name} BORRADA (sobrescrita y eliminada).")
+            print("Desde ahora, las entregas y notas que recibió la IA son ANÓNIMAS:")
+            print("ya no se pueden relacionar con ningún alumno, ni siquiera por ti.")
+    print("Cuando subas las notas, borra también el archivo _RELLENA.csv, el listado con nombres")
+    print("(si lo hay) y el ZIP de Aules de tu carpeta de descargas.")
 
 
 if __name__ == "__main__":
