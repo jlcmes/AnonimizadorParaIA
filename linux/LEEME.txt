@@ -1,14 +1,8 @@
-ANONIMIZADOR DE ENTREGAS DE AULES - v0.3 (EN PRUEBAS)
+ANONIMIZADOR DE ENTREGAS DE AULES (LLIUREX/LINUX) - v0.5 (EN PRUEBAS)
 =====================================================
 Uselo bajo su propia responsabilidad. Pensado para Aules (GVA): no se ha
 probado en otras plataformas Moodle. Lea README.md (descargo de
 responsabilidad y base legal).
-
-PRIMERA VEZ - WINDOWS
-1. Descomprime este ZIP (boton derecho > Extraer todo...) en Documentos.
-2. Doble clic en instalar.bat. Instala Python si hace falta y crea en el
-   Escritorio los iconos "Anonimizar Aules" y "Preparar notas".
-   Si sale "Windows protegio su PC": Mas informacion > Ejecutar de todas formas.
 
 PRIMERA VEZ - LLIUREX / LINUX
 1. Descomprime este ZIP en tu carpeta personal (por ejemplo Documents).
@@ -21,7 +15,7 @@ PRIMERA VEZ - LLIUREX / LINUX
    como ejecutables / de confianza.
    Tambien puedes usar: clic derecho en el archivo > Abrir con > ...
 
-CADA TAREA (igual en los dos sistemas)
+CADA TAREA
 1. Aules: descarga todas las entregas (ZIP).
 2. Arrastra el ZIP sobre "Anonimizar Aules". Se abre la carpeta _anonimizado.
 3. Sube a la IA 00_todas_las_entregas.md, el enunciado y la rubrica, y pide
@@ -47,8 +41,11 @@ al ejecutar "Preparar notas", y "Anonimizar Aules" borra solo las tablas
 olvidadas con mas de 30 dias.
 
 LIMITES
-- Imagenes y capturas no se incluyen.
-- PDF escaneados, .doc antiguos, .pptx, .xlsx y .rar no se convierten (avisa).
+- Lee PowerPoint (.pptx), Excel (.xlsx) y LibreOffice Calc (.ods), con formulas, y, con OCR, PDF escaneados, fotos y capturas.
+  Las imagenes no se copian: solo su texto, anonimizado. La letra manuscrita
+  se lee muy mal. Revisa el texto del OCR.
+- Abre .zip, .rar y .7z dentro de las entregas.
+- No acepta formatos antiguos de Office (.doc, .ppt, .xls) (avisa).
 - No detecta nombres de personas que no han entregado la tarea.
 - Solo probado con Aules (GVA). En otras plataformas Moodle puede no funcionar.
 - Con "Envios anonimos" activado en Aules, las entregas salen como P123456 y

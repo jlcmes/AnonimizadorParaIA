@@ -10,3 +10,6 @@ Calificaciones-*.csv
 __pycache__/
 *.pyc
 .venv/
+
+# Releases generadas
+dist/

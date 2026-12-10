@@ -30,7 +30,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-__version__ = "0.3"  # versión en pruebas
+__version__ = "0.5"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PRIVADO_DIR = SCRIPT_DIR / "PRIVADO"
 RE_CODIGO = re.compile(r"\b(?:A\d{3}|P\d+)\b", re.I)

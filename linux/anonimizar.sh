@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Anonimizador de Aules v0.3 (en pruebas) - lanzador para Linux
+# Anonimizador de Aules v0.5 (en pruebas) - lanzador para Linux
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 PY="$DIR/.venv/bin/python"
+SRC="$DIR"; [ -f "$SRC/anonimizar_aules.py" ] || SRC="$(cd "$DIR/../src" 2>/dev/null && pwd)"
 pausa() { echo; read -rp "Pulsa Intro para cerrar..." _ || true; }
 
 if [ ! -x "$PY" ]; then
@@ -19,6 +20,6 @@ for f in "$@"; do
   echo "=================================================="
   echo " Procesando: $(basename "$f")"
   echo "=================================================="
-  "$PY" "$DIR/anonimizar_aules.py" "$f"
+  "$PY" "$SRC/anonimizar_aules.py" "$f"
 done
 pausa

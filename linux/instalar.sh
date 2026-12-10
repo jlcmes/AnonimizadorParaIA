@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalador del Anonimizador de Aules v0.3 (en pruebas) para LliureX
+# Instalador del Anonimizador de Aules v0.5 (en pruebas) para LliureX
 # (y otras distribuciones basadas en Ubuntu/Debian).
 # Uso: abre una terminal en esta carpeta y escribe:   bash instalar.sh
 
@@ -20,7 +20,7 @@ como_admin() {
 }
 
 echo "=================================================="
-echo "   INSTALADOR DEL ANONIMIZADOR DE AULES v0.3"
+echo "   INSTALADOR DEL ANONIMIZADOR DE AULES v0.5"
 echo "   (en pruebas) - LliureX / Ubuntu / Debian"
 echo "=================================================="
 echo
@@ -52,12 +52,21 @@ echo "      Entorno creado."
 
 # ---------- 3. Componentes ----------
 echo
-echo "[3/4] Instalando componentes (Word/LibreOffice/PDF a texto)..."
-echo "      Puede tardar unos minutos."
+echo "[3/4] Instalando componentes (Word, LibreOffice, PDF, PowerPoint, Excel y OCR)..."
+echo "      Son unos 300 MB: puede tardar varios minutos."
 "$VENV/bin/python" -m pip install --upgrade --disable-pip-version-check -q pip \
-  && "$VENV/bin/python" -m pip install --upgrade --disable-pip-version-check -q pypandoc_binary pymupdf4llm \
+  && "$VENV/bin/python" -m pip install --upgrade --disable-pip-version-check -q pypandoc_binary pymupdf4llm python-pptx openpyxl rapidocr onnxruntime \
   || fallo "Falló la instalación de componentes. Comprueba la conexión a internet y repite."
 echo "      Componentes instalados."
+
+# Descompresor para entregas en .rar / .7z (opcional)
+if ! command -v bsdtar >/dev/null 2>&1 && ! command -v 7z >/dev/null 2>&1 \
+   && ! command -v unrar >/dev/null 2>&1 && ! command -v unar >/dev/null 2>&1; then
+  echo "      Instalando el descompresor para entregas en RAR y 7z (te pedirá tu contraseña)..."
+  como_admin apt-get install -y libarchive-tools >/dev/null 2>&1 \
+    && echo "      Descompresor instalado." \
+    || echo "      [!] No se pudo instalar. Los RAR no se abrirán (el resto funciona)."
+fi
 
 # ---------- 4. Lanzadores ----------
 echo

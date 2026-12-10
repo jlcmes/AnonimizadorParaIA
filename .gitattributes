@@ -1,7 +1,8 @@
-# Los .bat necesitan finales de linea CRLF en Windows
-*.bat text eol=crlf
-LEEME.txt text eol=crlf
-*.py text eol=lf
-*.md text eol=lf
-*.sh text eol=lf
-*.desktop text eol=lf
+# Windows: los .bat necesitan finales de linea CRLF
+*.bat               text eol=crlf
+windows/LEEME.txt   text eol=crlf
+# Linux y codigo: LF
+*.sh                text eol=lf
+linux/LEEME.txt     text eol=lf
+*.py                text eol=lf
+*.md                text eol=lf

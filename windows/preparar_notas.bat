@@ -1,9 +1,11 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title Anonimizador de Aules
+title Preparar notas - Anonimizador de Aules
 
-if not exist "%~dp0anonimizar_aules.py" (
+set "SRC=%~dp0"
+if not exist "%SRC%anonimizar_aules.py" set "SRC=%~dp0..\src\"
+if not exist "%SRC%preparar_notas.py" (
   echo [X] Primero descomprime el ZIP del programa y ejecuta instalar.bat.
   pause
   exit /b 1
@@ -18,24 +20,14 @@ if not defined PYCMD (
 
 if "%~1"=="" (
   echo.
-  echo  Arrastra el ZIP de entregas de Aules encima de este icono.
-  echo  ^(No hace falta abrirlo con doble clic.^)
+  echo  Arrastra encima, a la vez, el archivo de notas que te dio la IA
+  echo  y, si quieres, la hoja de calificaciones descargada de Aules.
   echo.
   pause
   exit /b 0
 )
 
-:siguiente
-if "%~1"=="" goto fin
-echo.
-echo ==================================================
-echo  Procesando: %~nx1
-echo ==================================================
-%PYCMD% "%~dp0anonimizar_aules.py" "%~1"
-shift
-goto siguiente
-
-:fin
+%PYCMD% "%SRC%preparar_notas.py" %*
 echo.
 pause
 exit /b 0
