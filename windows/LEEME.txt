@@ -2,7 +2,8 @@ ANONIMIZADOR DE ENTREGAS DE AULES (WINDOWS) - v0.5 (EN PRUEBAS)
 =====================================================
 Uselo bajo su propia responsabilidad. Pensado para Aules (GVA): no se ha
 probado en otras plataformas Moodle. Lea README.md (descargo de
-responsabilidad y base legal).
+responsabilidad) y la guia paso a paso: guia-profesorado.md (castellano)
+o guia-professorat.md (valencia).
 
 PRIMERA VEZ - WINDOWS
 1. Descomprime este ZIP (boton derecho > Extraer todo...) en Documentos.

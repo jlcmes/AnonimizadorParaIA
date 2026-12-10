@@ -129,7 +129,7 @@ def es_hoja_aules(filas) -> bool:
 
 def leer_notas_ia(filas):
     cab = filas[0]
-    ic = columna(cab, ["codigo", "code", "alumno"])
+    ic = columna(cab, ["codigo", "codi", "code", "alumno"])
     inota = columna(cab, ["nota", "calificacion", "qualificacio", "grade", "puntuacion"])
     icom = columna(cab, ["comentario", "retroal", "feedback", "observ", "comentari"])
     if ic is None or inota is None:          # sin cabecera reconocible

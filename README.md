@@ -16,6 +16,8 @@ Todo el proceso se hace **en el ordenador del docente**. Ni las entregas origina
 >
 > Está pensada para **Aules (GVA)**. **No se ha probado en otras plataformas Moodle**, así que no se sabe cómo funcionará fuera de las plataformas de la GVA.
 
+📘 **¿Primera vez? Lee la guía paso a paso para el profesorado:** [en castellano](docs/guia-profesorado.md) · [en valencià](docs/guia-professorat.md). Explica la instalación, el uso con Aules, cómo pedir la corrección a la IA y la base legal.
+
 ---
 
 ## Qué hace
@@ -99,6 +101,9 @@ No hace falta saber programar. Dependencias de Python: [`pypandoc_binary`](https
 **Desinstalar en Linux:** borra la carpeta del programa (incluida `.venv`) y los archivos `anonimizar-aules.desktop` y `preparar-notas.desktop` de `~/.local/share/applications/` y del Escritorio.
 
 ## Uso
+
+La guía para el profesorado ([castellano](docs/guia-profesorado.md) · [valencià](docs/guia-professorat.md)) explica cada paso con más detalle.
+
 
 1. **Aules:** en la tarea, elige *Descargar todas las entregas*.
 2. Arrastra el ZIP sobre **Anonimizar Aules**. Se abre la carpeta `…_anonimizado`.
@@ -204,6 +209,9 @@ anonimizador-aules/
 │   ├── instalar.sh
 │   ├── anonimizar.sh
 │   └── preparar_notas.sh
+├── docs/
+│   ├── guia-profesorado.md  Guía paso a paso para el profesorado (castellano)
+│   └── guia-professorat.md  Guia pas a pas per al professorat (valencià)
 ├── herramientas/
 │   └── crear_releases.py    Genera los ZIP de Windows y Linux en dist/
 ├── README.md
