@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Instalador del Anonimizador de Aules v0.5 (en pruebas) para LliureX
+# Instalador del Anonimizador de Aules v1.0 (en pruebas) para LliureX
 # (y otras distribuciones basadas en Ubuntu/Debian).
 # Uso: abre una terminal en esta carpeta y escribe:   bash instalar.sh
 
+# Si se lanza con "sh instalar.sh", se vuelve a ejecutar con bash
+if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -u
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR" || exit 1
@@ -20,7 +22,7 @@ como_admin() {
 }
 
 echo "=================================================="
-echo "   INSTALADOR DEL ANONIMIZADOR DE AULES v0.5"
+echo "   INSTALADOR DEL ANONIMIZADOR DE AULES v1.0"
 echo "   (en pruebas) - LliureX / Ubuntu / Debian"
 echo "=================================================="
 echo
@@ -55,8 +57,11 @@ echo
 echo "[3/4] Instalando componentes (Word, LibreOffice, PDF, PowerPoint, Excel y OCR)..."
 echo "      Son unos 300 MB: puede tardar varios minutos."
 "$VENV/bin/python" -m pip install --upgrade --disable-pip-version-check -q pip \
-  && "$VENV/bin/python" -m pip install --upgrade --disable-pip-version-check -q pypandoc_binary pymupdf4llm python-pptx openpyxl rapidocr onnxruntime \
+  && "$VENV/bin/python" -m pip install --upgrade --disable-pip-version-check -q pypandoc_binary pymupdf4llm python-pptx openpyxl \
   || fallo "Falló la instalación de componentes. Comprueba la conexión a internet y repite."
+# El OCR va aparte: si no hay versión para este Python, el resto funciona igual
+"$VENV/bin/python" -m pip install --upgrade --disable-pip-version-check -q rapidocr onnxruntime \
+  || echo "      [!] No se pudo instalar el OCR: no se leerán imágenes ni PDF escaneados (el resto funciona)."
 echo "      Componentes instalados."
 
 # Descompresor para entregas en .rar / .7z (opcional)

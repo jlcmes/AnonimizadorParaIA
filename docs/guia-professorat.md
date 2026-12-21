@@ -1,6 +1,6 @@
 # Anonimitzador d'Aules: guia per al professorat
 
-Versió 0.5 (en proves) · Desembre de 2026 · [Tornar al README](../README.md) · [Guía en castellano](guia-profesorado.md)
+Versió 1.0 (en proves) · Desembre de 2026 · [Tornar al README](../README.md) · [Guía en castellano](guia-profesorado.md)
 
 ## Per a què servix
 
@@ -12,25 +12,26 @@ Per què fa falta: amb el compte corporatiu `@edu.gva.es`, Copilot funciona sota
 
 Tot el procés es fa en el teu ordinador. Ni els lliuraments originals ni la llista d'alumnes n'ixen.
 
-Versió 0.5, en proves: utilitza-la sota la teua responsabilitat. Està pensada per a Aules i **no s'ha provat en altres plataformes Moodle**, així que no se sap com funcionarà fora de les de la GVA.
+Versió 1.0, en proves: utilitza-la sota la teua responsabilitat. Està pensada per a Aules i **no s'ha provat en altres plataformes Moodle**, així que no se sap com funcionarà fora de les de la GVA.
 
 Els noms de les icones (*Anonimizar Aules*, *Preparar notas*) i els missatges del programa estan en castellà; en esta guia els escrivim tal com apareixen en pantalla.
 
 ## Què necessites
 
 - Un ordinador amb LliureX o amb **Windows 10 o 11**, millor el teu personal. Els equips gestionats per la Conselleria poden bloquejar la instal·lació.
-- **Connexió a internet**, només durant la instal·lació (es descarreguen uns 300 MB).
-- El ZIP del teu sistema, descarregat de la pàgina de Releases del repositori en GitHub: `anonimizador-aules-v0.5-windows.zip` o `anonimizador-aules-v0.5-linux.zip`.
+- **Connexió a internet**, només durant la instal·lació (es descarreguen uns 300 MB), i uns 700 MB lliures en el disc.
+- El ZIP del teu sistema, descarregat de la pàgina de Releases del repositori en GitHub: `anonimizador-aules-v1.0-windows.zip` o `anonimizador-aules-v1.0-linux.zip`.
 - No necessites saber programar ni instal·lar res a mà: l'instal·lador ho fa tot.
+- Si no pots instal·lar res, usa la [versió web](#versió-web-sense-installar-res).
 
 ## Instal·lació en Windows (només la primera vegada)
 
-Tardes uns 10 minuts (es descarreguen uns 300 MB, sobretot per l'OCR) i no has d'escriure res. Si ja tenies una versió anterior, torna a executar l'instal·lador de la nova.
+Tardes uns 10 minuts (es descarreguen uns 300 MB, sobretot per l'OCR) i no has d'escriure res. Si ja tenies una versió anterior, descomprimix la nova i executa'n l'instal·lador; abans, acaba amb Preparar notas les tasques que tingues a mitges (o copia la carpeta PRIVADO de la versió anterior dins de la nova), perquè les seues taules es queden en la carpeta antiga.
 
-1. **Descomprimix el ZIP.** Botó dret sobre *anonimizador-aules-v0.5-windows.zip* → *Extraure-ho tot…* → tria *Documents* → *Extrau*. No l'executes des de dins del ZIP sense descomprimir: no funcionarà.
-2. **Obri la carpeta** *anonimizador-aules-v0.5-windows* que s'ha creat.
+1. **Descomprimix el ZIP.** Botó dret sobre *anonimizador-aules-v1.0-windows.zip* → *Extraer todo…* (*Extrau-ho tot…* si el teu Windows està en valencià) → tria *Documentos* → *Extraer*. No l'executes des de dins del ZIP sense descomprimir: no funcionarà.
+2. **Obri la carpeta** *anonimizador-aules-v1.0-windows* que s'ha creat.
 3. **Doble clic en `instalar.bat`.**
-4. Si apareix l'avís de **Windows protegint l'ordinador** («Windows protegió su PC» en castellà), prem *Més informació* → *Executa igualment* (*Más información* → *Ejecutar de todas formas*). Ix perquè el fitxer ve d'internet; és normal.
+4. Si apareix l'avís **«Windows protegió su PC»** («Windows ha protegit l'ordinador»), prem *Más información* → *Ejecutar de todas formas* (*Més informació* → *Executa igualment*). Ix perquè el fitxer ve d'internet; és normal.
 5. S'obri una **finestra negra**. Espera sense tancar-la. Voràs tres passos:
    1. Busca Python i, si no el tens, el descarrega i l'instal·la a soles.
    2. Instal·la els components que lligen Word, LibreOffice, PDF, PowerPoint i Excel, i l'OCR.
@@ -41,10 +42,10 @@ Si en algun pas ix un missatge amb **\[X\]**, mira la secció *Problemes freqüe
 
 ## Instal·lació en LliureX
 
-Des de la versió 0.2 també funciona en LliureX. Només cal escriure una ordre en el terminal, una vegada.
+També funciona en LliureX i en altres distribucions basades en Ubuntu o Debian (l'instal·lador s'ha provat en Ubuntu 24.04, però encara no en un LliureX real). Només cal escriure una ordre en el terminal, una vegada.
 
 1. **Descomprimix el ZIP** en la teua carpeta personal, per exemple en *Documents*: clic dret → *Extrau* → *Extrau ací*.
-2. Entra en la carpeta *anonimizador-aules-v0.5-linux* amb Dolphin, fes clic dret en un buit i tria **Obri un terminal ací**. Si no apareix, prem **F4**.
+2. Entra en la carpeta *anonimizador-aules-v1.0-linux* amb Dolphin, fes clic dret en un buit i tria **Obri un terminal ací** (o una opció semblant). Si no apareix, prem **F4**.
 3. Escriu `bash instalar.sh` i prem Intro.
 4. Si et demana la contrasenya, és la del teu usuari de LliureX. En escriure-la no es veu res; és normal.
 5. Espera que pose **LISTO** i prem Intro.
@@ -65,7 +66,7 @@ Truc: si actives els **lliuraments anònims** en la configuració de la tasca (a
 ## Anonimitzar els lliuraments
 
 1. **Arrossega el ZIP** d'Aules i deixa'l anar damunt de la icona **Anonimizar Aules** de l'Escriptori.
-2. S'obri una finestra negra que mostra cada alumne amb el seu codi i quantes dades ha llevat.
+2. S'obri una finestra negra que mostra cada alumne amb el seu codi i quantes dades ha llevat. Al final pregunta si vols esborrar el ZIP original: respon **s** i prem Intro (els lliuraments continuen en Aules).
 3. En acabar s'obri a soles una carpeta amb el nom del ZIP acabat en **\_anonimizado**, al costat del ZIP. Conté:
    - **A473.md, A118.md…**: el lliurament de cada alumne, en text.
    - **00\_todas\_las\_entregas.md**: tots junts en un sol fitxer.
@@ -73,6 +74,8 @@ Truc: si actives els **lliuraments anònims** en la configuració de la tasca (a
 5. **Obri 00\_todas\_las\_entregas.md** amb el Bloc de notes en Windows (botó dret → *Obri amb* → *Bloc de notes*) o amb Kate en LliureX, i repassa'l per damunt. Busca si queda algun nom, sobretot en les portades.
 
 Pots deixar anar diversos ZIP alhora, de tasques diferents. Cadascun genera la seua carpeta.
+
+**Anonimitza cada tasca una sola vegada.** Si tornes a deixar anar el mateix ZIP abans de passar les notes, es generen codis nous, se substituïx la taula i els codis que ja té la IA deixen de servir.
 
 ## Corregir amb la IA
 
@@ -95,14 +98,19 @@ Deixa les capçaleres de les columnes en castellà (`codigo;nota;comentario`), q
 
 La IA només **proposa**. Revisa les seues notes i comentaris abans de posar-los: l'avaluació la decidixes tu.
 
+- **Quina IA utilitzar:** qualsevol que deixe adjuntar fitxers. Amb el compte `@edu.gva.es`, Copilot està cobert pel contracte de la Conselleria; amb altres, puja només el que està anonimitzat i, si la IA té l'opció de no usar les teues converses per a entrenar, desactiva-la.
+- **Escala de la nota:** el programa no la canvia. Si la qualificació màxima de la tasca en Aules no és 10, demana la nota sobre eixa màxima. Els decimals poden anar amb coma o amb punt.
+- **Grups grans:** la IA pot tallar la resposta o saltar-se alumnes. Puja-li els A473.md, A118.md… per tandes i demana un notas.csv per tanda; després arrossega tots els notas.csv alhora, junt amb el full, sobre Preparar notas.
+- Si la IA et mostra la taula en pantalla en compte de donar-te un fitxer, copia-la en el Bloc de notes (o en Kate) i guarda-la com a notas.csv.
+
 ## Passar les notes a Aules
 
 Ho fa **Preparar notas**, sense copiar res a mà. La primera vegada, activa en la configuració de la tasca, en els tipus de retroacció, el **full de qualificacions fora de línia** i els **comentaris de retroacció** (en castellà, *Hoja de calificaciones fuera de línea* i *Comentarios de retroalimentación*).
 
 1. Descarrega el **notas.csv** que t'ha donat la IA.
 2. En la llista de lliuraments d'Aules, tria en el menú d'accions l'opció per a **descarregar el full de qualificacions** (*Descargar hoja de calificaciones*).
-3. Selecciona els dos fitxers alhora i **arrossega'ls sobre la icona Preparar notas**.
-4. Al costat del full d'Aules apareix el fitxer **…\_RELLENA.csv**, amb la nota i el comentari de cada alumne. Obri'l amb Excel o LibreOffice per a revisar-lo.
+3. Selecciona els dos fitxers alhora (clic en un i, amb la tecla **Ctrl** premuda, clic en l'altre) i **arrossega'ls sobre la icona Preparar notas**.
+4. Al costat del full d'Aules apareix el fitxer **…\_RELLENA.csv**, amb la nota i el comentari de cada alumne. Obri'l amb Excel o LibreOffice per a revisar-lo i **tanca'l sense guardar**: si el guardes, pot canviar de format i Aules podria no acceptar-lo. Si vols canviar una nota, fes-ho en Aules després de pujar el full.
 5. En eixe moment el programa **destruïx la taula de correspondència**: la sobreescriu i l'esborra. Només la conserva si la IA ha tornat codis que no estan en la taula (senyal que has triat malament la tasca).
 6. **Revisa les notes.** Si un alumne s'ha quedat sense nota o no apareix en el full, el programa crea a més **notas\_con\_nombres\_….csv** perquè no es perda res: posa-li la nota a mà en Aules.
 7. En Aules tria l'opció per a **pujar el full de qualificacions** (*Subir hoja de calificaciones*), puja el fitxer \_RELLENA.csv i confirma.
@@ -116,13 +124,28 @@ Com que la taula ja no existix, si has de tornar a corregir la mateixa tasca amb
 La taula es **destruïx a soles** en executar Preparar notas. Mentre existix, els lliuraments anonimitzats i el que t'ha tornat la IA es poden relacionar amb cada alumne; tan bon punt s'esborra, ja no els pot relacionar ningú, ni tan sols tu.
 
 - **Com s'esborra:** el programa sobreescriu el fitxer amb dades aleatòries abans d'eliminar-lo, perquè no es puga recuperar amb programes de recuperació de fitxers.
-- **Taules oblidades:** si anonimitzes una tasca i mai executes Preparar notas, Anonimizar Aules esborra eixa taula automàticament passats 30 dies.
+- **Taules oblidades:** si anonimitzes una tasca i no executes mai Preparar notas, Anonimizar Aules esborra eixa taula automàticament passats 30 dies.
 - **El ZIP d'Aules:** en acabar d'anonimitzar, el programa oferix esborrar-lo, perquè conté els noms i els lliuraments continuen en Aules.
+- **On és:** en la carpeta PRIVADO, dins de la carpeta del programa. Per això no has de moure ni esborrar eixa carpeta mentre tingues tasques a mitges.
 - **En LliureX**, la carpeta PRIVADO només la pot obrir el teu usuari.
 
 El que has d'esborrar tu quan hages pujat les notes: el fitxer `…_RELLENA.csv` i, si s'ha creat, `notas_con_nombres_….csv`. No pugues mai a una IA res de la carpeta PRIVADO.
 
 Un límit: en discos SSD, sobreescriure un fitxer no garantix destruir-lo físicament. Si el teu equip té el disc xifrat (BitLocker en Windows, xifratge de disc en LliureX), eixa protecció ja està coberta.
+
+## Versió web (sense instal·lar res)
+
+Si no pots instal·lar programes, la pàgina https://jlcmes.github.io/AnonimizadorParaIA/ fa el mateix dins del navegador. Tot es processa en el teu ordinador: la pàgina no pot enviar res a cap altre lloc. La pàgina està en castellà.
+
+1. **Anonimitzar:** deixa anar el ZIP d'Aules en el primer requadre. El text anonimitzat apareix en la mateixa pàgina: repassa'l i, si veus un nom, esborra'l allí mateix. Després prem **Descargar 00\_todas\_las\_entregas.md** i puja'l a la IA.
+2. **Preparar notes:** deixa anar alhora notas.csv i el full d'Aules en el segon requadre. Es descarrega el \_RELLENA.csv i s'esborra la taula.
+3. La web **no pot esborrar el ZIP d'Aules**: esborra'l tu de *Baixades*.
+
+La taula de correspondència es guarda **en eixe navegador**. Per això:
+
+- Anonimitza i prepara les notes en el mateix ordinador i amb el mateix navegador. Si has de canviar d'equip, usa **Guardar copia** i, en l'altre, **Cargar copia**; eixa còpia porta els noms, així que esborra-la en acabar.
+- **No uses una finestra privada o d'incògnit** ni esborres les dades de navegació entre els dos passos: la taula es perdria i hauries de començar de nou.
+- Les taules oblidades s'esborren a soles als 30 dies, igual que en la versió d'escriptori.
 
 ## Què lleva i què no
 
@@ -131,7 +154,7 @@ Un límit: en discos SSD, sobreescriure un fitxer no garantix destruir-lo físic
 | Nom o cognoms d'un alumne (amb accent o sense, en majúscules) | El canvia pel seu codi d'eixa tasca: \[A473\] |
 | Nom d'un company que també ha lliurat | El canvia pel codi del company |
 | Nom que compartixen dos alumnes (dos «Pablo») | El canvia per \[ALUMNO\] |
-| Usuari o nom junt: jperez, juan.perez, JuanPerez | El canvia pel codi |
+| Usuari o nom tot junt: jperez, juan.perez, JuanPerez | El canvia pel codi |
 | Correu electrònic, DNI o NIE, telèfon | \[EMAIL\], \[DNI\], \[TELEFONO\] |
 | Paraula comuna en minúscula («la mesa» encara que algú es cognomene Mesa) | La deixa tal qual |
 | Imatges i captures de pantalla | Llig el seu text amb OCR en el teu ordinador i l'anonimitza; la imatge no s'envia mai |
@@ -165,8 +188,14 @@ Els missatges del programa apareixen en castellà; ací els tens tal com ixen en
 
 | Què veus | Què has de fer |
 | --- | --- |
-| «Windows protegió su PC» | *Més informació* → *Executa igualment* (*Más información* → *Ejecutar de todas formas*) |
-| «Primero descomprime el ZIP» | Botó dret sobre el ZIP → *Extraure-ho tot…* i executa instalar.bat des de la carpeta extreta |
+| «Esta tarea ya se había anonimizado» / «Ya anonimizaste…» | Has tornat a deixar anar el mateix ZIP. Si ja has enviat els lliuraments a la IA, respon que **no**: si acceptes, els codis canvien i les notes de la IA ja no serviran. |
+| «Solo N de M códigos están en alguna tabla» | Les notes no són d'esta tasca, o ja has passat estes notes. No s'ha esborrat res: comprova que has triat el notas.csv correcte. |
+| «No puedo escribir … ciérralo y repite» | Tens obert el full en Excel o LibreOffice. Tanca'l i torna a arrossegar els fitxers. |
+| «Notas mayores que la calificación máxima» | La IA ha puntuat sobre una altra escala. Demana-li les notes sobre l'escala de la tasca o corregix-les en Aules. |
+| «[!] No se pudo instalar el OCR» (instal·lador) | El programa funciona, però no llegirà imatges ni PDF escanejats. Torna a executar l'instal·lador més tard o usa la versió web. |
+| «El ZIP es demasiado grande para la versión web» | Usa la versió d'escriptori, o descarrega els lliuraments d'Aules en diverses tandes. |
+| «Windows protegió su PC» | *Más información* → *Ejecutar de todas formas* (*Més informació* → *Executa igualment*) |
+| «Primero descomprime el ZIP» | Botó dret sobre el ZIP → *Extraer todo…* (*Extrau-ho tot…*) i executa instalar.bat des de la carpeta extreta |
 | «\[X\] No se pudo instalar Python» | Instal·la'l a mà des de [python.org/downloads](https://www.python.org/downloads/) marcant **Add python.exe to PATH**, i torna a executar instalar.bat |
 | La instal·lació es bloqueja o demana contrasenya d'administrador | L'equip està gestionat i no deixa instal·lar. Usa el teu ordinador personal o parla amb el coordinador TIC |
 | «\[X\] Fallo la instalación de componentes» | Comprova la connexió a internet i torna a executar instalar.bat |
@@ -174,10 +203,11 @@ Els missatges del programa apareixen en castellà; ací els tens tal com ixen en
 | «Arrastra el ZIP encima» o «Arrastra encima…» | Has fet doble clic en la icona. Cal arrossegar els fitxers i deixar-los anar damunt |
 | «Este ZIP no parece una descarga de Aules» | Descarrega'l una altra vegada amb l'opció de descarregar tots els lliuraments, sense descomprimir-lo ni modificar-lo |
 | «No he encontrado notas con códigos (A123)» | La IA no ha tornat el format demanat. Torna a demanar-li el fitxer notas.csv amb les columnes codigo;nota;comentario |
-| «Ninguna tabla de PRIVADO contiene estos códigos» | La taula ja s'ha esborrat, o has anonimitzat la tasca una altra vegada després de corregir (els codis canvien). Torna a anonimitzar i a corregir |
+| «Ninguna tabla de PRIVADO contiene estos códigos» o «No hay ninguna tabla en la carpeta PRIVADO» | La taula ja s'ha esborrat, has anonimitzat la tasca una altra vegada després de corregir (els codis canvien) o has instal·lat una versió nova en una altra carpeta. Torna a anonimitzar i a corregir |
 | «Varias tablas encajan» | Escriu el número de la taula amb el nom de la tasca correcta |
 | «No encontrados en la hoja de Aules» | Eixos alumnes no estan en el full: posa la seua nota a mà en Aules |
 | El full no té comentaris | Activa els comentaris de retroacció en la tasca i descarrega el full una altra vegada |
-| Aules rebutja el full en pujar-lo | Algú ha canviat una nota en Aules després de descarregar el full. Descarrega'l de nou i repetix *Preparar notas* |
-| La icona de l'Escriptori ha deixat de funcionar | Has mogut la carpeta del programa. Torna a executar instalar.bat des del seu nou lloc |
+| En pujar el full, Aules no canvia algunes notes | Eixes notes es van modificar en Aules després de descarregar el full. Puja una altra vegada el mateix \_RELLENA.csv marcant la casella que permet actualitzar els registres modificats més recentment en Aules, o posa eixes notes a mà. No repetisques *Preparar notas*: la taula ja s'ha esborrat |
+| Aules no accepta el fitxer \_RELLENA.csv | Comprova que puges el \_RELLENA.csv tal com el va crear el programa, sense haver-lo guardat amb Excel o LibreOffice |
+| La icona de l'Escriptori ha deixat de funcionar | Has mogut la carpeta del programa. Torna a executar l'instal·lador (instalar.bat o instalar.sh) des del seu nou lloc |
 | L'antivirus avisa | Permet el fitxer: és un programa de text que pots obrir i llegir amb el Bloc de notes |

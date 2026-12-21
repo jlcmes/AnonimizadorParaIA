@@ -30,7 +30,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-__version__ = "0.5"  # versión en pruebas
+__version__ = "1.0"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PRIVADO_DIR = SCRIPT_DIR / "PRIVADO"
 RE_CODIGO = re.compile(r"\b(?:A\d{3}|P\d+)\b", re.I)
@@ -41,6 +41,11 @@ def clave(nombre: str) -> str:
     s = "".join(c for c in unicodedata.normalize("NFD", nombre)
                 if unicodedata.category(c) != "Mn")
     return " ".join(s.lower().replace(",", " ").split())
+
+
+def clave_nombre(nombre: str) -> str:
+    """Igual para "Juan Pérez García" y "Pérez García, Juan"."""
+    return " ".join(sorted(clave(nombre).split()))
 
 
 def leer(p: Path) -> str:
@@ -124,10 +129,13 @@ def columna(cabecera, claves, evitar=()):
 
 
 def es_hoja_aules(filas) -> bool:
-    return bool(filas) and clave(filas[0][0]) in ("identificador", "identifier", "identificador unic")
+    return bool(filas) and bool(filas[0]) and \
+        clave(filas[0][0]) in ("identificador", "identifier", "identificador unic")
 
 
 def leer_notas_ia(filas):
+    if not filas:
+        return {}
     cab = filas[0]
     ic = columna(cab, ["codigo", "codi", "code", "alumno"])
     inota = columna(cab, ["nota", "calificacion", "qualificacio", "grade", "puntuacion"])
@@ -163,8 +171,11 @@ def formato(x: float, coma: bool) -> str:
 
 # --------------------------------------------------------------------------
 def leer_tabla(p: Path):
+    """Devuelve ({codigo: alumno}, {codigo: número de participante})."""
     with p.open(encoding="utf-8-sig", newline="") as f:
-        return {r["codigo"]: r["alumno"] for r in csv.DictReader(f, delimiter=";")}
+        filas = list(csv.DictReader(f, delimiter=";"))
+    return ({r["codigo"]: r["alumno"] for r in filas},
+            {r["codigo"]: (r.get("id") or "").strip() for r in filas})
 
 
 def buscar_tabla(codigos):
@@ -177,20 +188,36 @@ def buscar_tabla(codigos):
             tabla = leer_tabla(t)
         except Exception:  # noqa: BLE001
             continue
-        coinciden = len(codigos & set(tabla))
+        coinciden = len(codigos & set(tabla[0]))
         if coinciden:
             puntuadas.append((coinciden, t, tabla))
     if not puntuadas:
         sys.exit("[X] Ninguna tabla de PRIVADO contiene estos códigos. ¿Es la tarea correcta?")
     puntuadas.sort(key=lambda x: -x[0])
     mejor = puntuadas[0]
+    # Los códigos son aleatorios: una tabla de OTRA tarea puede compartir uno o
+    # dos por casualidad. Si la mayoría no encaja, no es la tabla de esta tarea.
+    if mejor[0] * 2 < len(codigos):
+        sys.exit(f"[X] Solo {mejor[0]} de {len(codigos)} códigos están en alguna tabla de PRIVADO: "
+                 "no parece la tarea correcta (¿ya pasaste estas notas?). No se ha borrado nada.")
     if len(puntuadas) > 1 and puntuadas[1][0] == mejor[0]:
         print("Varias tablas encajan con estos códigos. ¿Cuál es la de esta tarea?")
         nombre = elegir([p[1].name for p in puntuadas if p[0] == mejor[0]], "Número: ")
         if not nombre:
             sys.exit("[X] No se eligió ninguna tabla.")
         mejor = next(p for p in puntuadas if p[1].name == nombre)
-    return mejor[1], mejor[2]
+    return mejor[1], mejor[2][0], mejor[2][1]
+
+
+def escribir(ruta: Path, contenido, encoding: str):
+    """Escribe un CSV de salida. Si no se puede (p. ej. está abierto en Excel),
+    se para SIN borrar la tabla, para poder repetir."""
+    try:
+        with ruta.open("w", encoding=encoding, newline="") as f:
+            contenido(f)
+    except OSError as e:
+        sys.exit(f"[X] No puedo escribir {ruta.name} ({type(e).__name__}). Si está abierto en Excel "
+                 "o LibreOffice, ciérralo y repite. No se ha borrado nada.")
 
 
 # --------------------------------------------------------------------------
@@ -202,13 +229,13 @@ def main():
 
     notas, hoja, ruta_hoja, ruta_notas = {}, None, None, None
     for r in rutas:
-        if not r.exists():
+        if not r.is_file():
             print(f"[!] No encuentro {r}")
             continue
         texto = leer(r)
         filas = filas_de_texto(texto)
         if es_hoja_aules(filas):
-            hoja, ruta_hoja = texto, r
+            hoja, ruta_hoja = filas, r
         else:
             n = leer_notas_ia(filas)
             if n:
@@ -221,10 +248,10 @@ def main():
 
     cods_a = {c for c in notas if c.startswith("A")}
     if cods_a:
-        ruta_tabla, tabla = buscar_tabla(cods_a)
+        ruta_tabla, tabla, ids = buscar_tabla(cods_a)
         print(f"Tabla usada: {ruta_tabla.name}")
     else:   # "Envíos anónimos" de Aules: códigos P123456, no hay tabla propia
-        ruta_tabla, tabla = None, {}
+        ruta_tabla, tabla, ids = None, {}, {}
     tabla.update({c: f"Participante {c[1:]}" for c in notas if c.startswith("P")})
     desconocidos = sorted(set(notas) - set(tabla))
     sin_nota = sorted(set(tabla) - set(notas))
@@ -237,57 +264,77 @@ def main():
     # 1) Hoja de calificaciones de Aules rellena
     no_encontrados = []
     if hoja:
-        filas = list(csv.reader(io.StringIO(hoja.lstrip("\ufeff"))))
+        filas = hoja
         cab = filas[0]
-        inom = 1
+        inom = columna(cab, ["nombre", "nom complet", "full name"])
+        inom = 1 if inom is None else inom
         inota = columna(cab, ["calificacion", "qualificacio", "grade"],
-                        evitar=["maxima", "maxim", "maximum", "cambiada", "canviada", "changed", "modific"])
+                        evitar=["maxima", "maxim", "maximum", "cambiada", "canviada", "canviar",
+                                "changed", "modific"])
         imax = columna(cab, ["maxima", "maxim", "maximum"])
         icom = columna(cab, ["comentario", "comentaris", "retroal", "retroac", "feedback"])
         if inota is None:
             sys.exit("[X] La hoja de Aules no tiene columna de calificación. No se ha borrado nada.")
         coma = any("," in f[imax] for f in filas[1:] if imax is not None and imax < len(f))
-        codigo_de = {clave(a): c for c, a in tabla.items()}
+        # Cada fila se busca por su número de participante ("Participante 123456",
+        # el mismo de la carpeta del ZIP) y, si no, por el nombre (si no está repetido)
+        codigo_de_id = {i: c for c, i in ids.items() if i}
+        por_nombre = {}
+        for c, a in tabla.items():
+            por_nombre.setdefault(clave_nombre(a), []).append(c)
+        encontrados = set()
         rellenas = 0
+        por_encima = []
         for f in filas[1:]:
-            if inom >= len(f):
-                continue
-            cod = codigo_de.get(clave(f[inom]))
-            mp = re.search(r"(\d+)", f[0]) if not cod else None
-            if mp and f"P{mp.group(1)}" in notas:
+            mp = re.search(r"(\d+)", f[0]) if f else None
+            nombre_fila = clave_nombre(f[inom]) if inom < len(f) else ""
+            cod = codigo_de_id.get(mp.group(1)) if mp else None
+            if cod and clave_nombre(tabla[cod]) != nombre_fila and nombre_fila in por_nombre:
+                cod = None                     # el número es de otro alumno de la tabla: no se fía
+            if not cod and mp and f"P{mp.group(1)}" in notas:
                 cod = f"P{mp.group(1)}"
-            if not cod or cod not in notas:
+            if not cod and len(por_nombre.get(nombre_fila, [])) == 1:
+                cod = por_nombre[nombre_fila][0]
+            if not cod:
+                continue
+            encontrados.add(cod)
+            if cod not in notas:
                 continue
             nota, com = notas[cod]
             x = numero(nota)
-            if x is not None:
+            if x is not None and inota < len(f):
                 f[inota] = formato(x, coma)
                 rellenas += 1
-            if icom is not None and com:
+                maxima = numero(f[imax]) if imax is not None and imax < len(f) else None
+                if maxima is not None and x > maxima:
+                    por_encima.append(f"{tabla[cod]} ({nota} > {f[imax]})")
+            if icom is not None and com and icom < len(f):
                 f[icom] = com.replace("\n", "<br>")
-        nombres_hoja = {clave(f[inom]) for f in filas[1:] if inom < len(f)}
-        nombres_hoja |= {clave(f[0]) for f in filas[1:] if f}
-        no_encontrados = [a for c, a in tabla.items() if c in notas and clave(a) not in nombres_hoja]
+        no_encontrados = [a for c, a in tabla.items() if c in notas and c not in encontrados]
         salida = ruta_hoja.with_name(ruta_hoja.stem + "_RELLENA.csv")
-        with salida.open("w", encoding="utf-8", newline="") as f:
-            csv.writer(f, quoting=csv.QUOTE_ALL).writerows(filas)
+        # Con BOM, como la descarga Aules: así Excel muestra bien las tildes
+        escribir(salida, lambda f: csv.writer(f, quoting=csv.QUOTE_ALL).writerows(filas), "utf-8-sig")
         print(f"Hoja de Aules rellena ({rellenas} notas): {salida}")
         if icom is None:
             print("   (La hoja no tiene columna de comentarios: activa 'Comentarios de retroalimentación' en la tarea si los quieres.)")
         if no_encontrados:
             print("   [!] No encontrados en la hoja de Aules:", ", ".join(no_encontrados))
+        if por_encima:
+            print("   [!] Notas mayores que la calificación máxima de la tarea (¿la IA ha puntuado")
+            print("       sobre otra escala?): " + "; ".join(por_encima))
 
     # 2) Listado con nombres: solo si no hay hoja de Aules o si algo no ha
     #    podido ir a la hoja (para que no se pierda nada al borrar la tabla)
     legible = None
     if not hoja or sin_nota or no_encontrados:
         legible = ruta_notas.parent / f"notas_con_nombres_{ruta_tabla.stem if ruta_tabla else 'envios_anonimos'}.csv"
-        with legible.open("w", encoding="utf-8-sig", newline="") as f:
+        def listado(f):
             w = csv.writer(f, delimiter=";")
             w.writerow(["alumno", "codigo", "nota", "comentario"])
             for cod, alumno in sorted(tabla.items(), key=lambda x: clave(x[1])):
                 nota, com = notas.get(cod, ("", "SIN NOTA DE LA IA: corrígelo a mano"))
                 w.writerow([alumno, cod, nota, com])
+        escribir(legible, listado, "utf-8-sig")
         print(f"Listado con nombres: {legible}")
     if sin_nota:
         print(f"[!] {len(sin_nota)} alumno(s) sin nota de la IA: corrígelos a mano (están en {legible.name}).")

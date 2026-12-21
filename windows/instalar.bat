@@ -9,7 +9,7 @@ if not exist "%SRC%anonimizar_aules.py" set "SRC=%~dp0..\src\"
 if not exist "%SRC%anonimizar_aules.py" (
   echo.
   echo [X] Primero descomprime el ZIP:
-  echo     boton derecho sobre anonimizador_aules.zip ^> Extraer todo...
+  echo     boton derecho sobre el ZIP descargado ^> Extraer todo...
   echo     y ejecuta instalar.bat desde la carpeta extraida.
   echo.
   pause
@@ -17,7 +17,7 @@ if not exist "%SRC%anonimizar_aules.py" (
 )
 
 echo ==================================================
-echo    INSTALADOR DEL ANONIMIZADOR DE AULES v0.5 (en pruebas)
+echo    INSTALADOR DEL ANONIMIZADOR DE AULES v1.0 (en pruebas)
 echo    No cierres esta ventana hasta que ponga LISTO
 echo ==================================================
 echo.
@@ -61,7 +61,7 @@ echo.
 rem ---------- 2. Componentes ----------
 echo [2/3] Instalando componentes (Word, LibreOffice, PDF, PowerPoint, Excel y OCR)...
 echo       Son unos 300 MB: puede tardar varios minutos.
-%PYCMD% -m pip install --user --upgrade --disable-pip-version-check --no-warn-script-location -q pypandoc_binary pymupdf4llm python-pptx openpyxl rapidocr onnxruntime
+%PYCMD% -m pip install --user --upgrade --disable-pip-version-check --no-warn-script-location -q pypandoc_binary pymupdf4llm python-pptx openpyxl
 if errorlevel 1 (
   echo.
   echo [X] Fallo la instalacion de componentes.
@@ -70,6 +70,9 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+rem El OCR va aparte: si no hay version para este Python, el resto funciona igual
+%PYCMD% -m pip install --user --upgrade --disable-pip-version-check --no-warn-script-location -q rapidocr onnxruntime
+if errorlevel 1 echo       [!] No se pudo instalar el OCR: no se leeran imagenes ni PDF escaneados.
 echo       Componentes instalados.
 echo.
 

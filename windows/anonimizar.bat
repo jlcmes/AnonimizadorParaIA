@@ -31,7 +31,8 @@ if "%~1"=="" (
 if "%~1"=="" goto fin
 echo.
 echo ==================================================
-echo  Procesando: %~nx1
+rem con for, un nombre de archivo con simbolos raros no rompe el echo
+for %%F in ("%~1") do echo  Procesando: %%~nxF
 echo ==================================================
 %PYCMD% "%SRC%anonimizar_aules.py" "%~1"
 shift
