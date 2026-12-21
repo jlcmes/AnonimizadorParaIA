@@ -1,13 +1,17 @@
-ANONIMIZADOR DE ENTREGAS DE AULES (LLIUREX/LINUX) - v0.5 (EN PRUEBAS)
+ANONIMIZADOR DE ENTREGAS DE AULES (LLIUREX/LINUX) - v1.0 (EN PRUEBAS)
 =====================================================
-Uselo bajo su propia responsabilidad. Pensado para Aules (GVA): no se ha
-probado en otras plataformas Moodle. Lea README.md (descargo de
-responsabilidad) y la guia paso a paso: guia-profesorado.md (castellano)
-o guia-professorat.md (valencia).
+Usalo bajo tu propia responsabilidad. Pensado para Aules (GVA): no se ha
+probado en otras plataformas Moodle. Lee README.md (descargo de
+responsabilidad). Para empezar, abre el tutorial con un ejemplo completo:
+Tutorial_anonimizador_aules.pdf (castellano) o
+Tutorial_anonimizador_aules_va.pdf (valenciano).
+Mas detalle: guia-profesorado.md / guia-professorat.md (se abren con
+Kate o con cualquier editor de texto).
+Version web, sin instalar nada: https://jlcmes.github.io/AnonimizadorParaIA/
 
 PRIMERA VEZ - LLIUREX / LINUX
 1. Descomprime este ZIP en tu carpeta personal (por ejemplo Documents).
-2. Entra en la carpeta, clic derecho en un hueco > Abrir un terminal aqui
+2. Entra en la carpeta, clic derecho en un hueco > Abrir terminal aqui
    (o pulsa F4 en Dolphin) y escribe:
        bash instalar.sh
 3. Si pide contrasena, es la de tu usuario (no se ve al escribirla).
@@ -22,10 +26,13 @@ CADA TAREA
 3. Sube a la IA 00_todas_las_entregas.md, el enunciado y la rubrica, y pide
    las notas en un archivo notas.csv con columnas codigo;nota;comentario.
 4. Aules: descarga la "hoja de calificaciones fuera de linea" de la tarea.
+   La primera vez, activa en la configuracion de la tarea "Hoja de
+   calificaciones fuera de linea" y "Comentarios de retroalimentacion".
 5. Arrastra A LA VEZ notas.csv y esa hoja sobre "Preparar notas".
    Obtienes la hoja rellena (_RELLENA.csv). La tabla de correspondencia
    SE BORRA AUTOMATICAMENTE en ese momento.
-6. Revisa las notas y sube la hoja rellena a Aules.
+6. Revisa las notas (cierra la hoja sin guardar cambios) y sube la hoja
+   rellena a Aules con "Subir hoja de calificaciones".
 7. Borra _RELLENA.csv, el listado con nombres (si se creo) y el ZIP de Aules.
    Si tienes que volver a corregir con la IA, anonimiza de nuevo.
 
@@ -42,12 +49,17 @@ al ejecutar "Preparar notas", y "Anonimizar Aules" borra solo las tablas
 olvidadas con mas de 30 dias.
 
 LIMITES
-- Lee PowerPoint (.pptx), Excel (.xlsx) y LibreOffice Calc (.ods), con formulas, y, con OCR, PDF escaneados, fotos y capturas.
-  Las imagenes no se copian: solo su texto, anonimizado. La letra manuscrita
-  se lee muy mal. Revisa el texto del OCR.
+- Lee Word, LibreOffice, PDF, PowerPoint (.pptx), Excel (.xlsx) y
+  LibreOffice Calc (.ods), con formulas, y, con OCR, PDF escaneados, fotos
+  y capturas. Las imagenes no se copian: solo su texto, anonimizado. La
+  letra manuscrita se lee muy mal. Revisa el texto del OCR.
 - Abre .zip, .rar y .7z dentro de las entregas.
 - No acepta formatos antiguos de Office (.doc, .ppt, .xls) (avisa).
 - No detecta nombres de personas que no han entregado la tarea.
 - Solo probado con Aules (GVA). En otras plataformas Moodle puede no funcionar.
 - Con "Envios anonimos" activado en Aules, las entregas salen como P123456 y
   "Preparar notas" las rellena sin necesidad de tabla.
+- No muevas ni borres esta carpeta: los iconos la usan y dentro esta la
+  carpeta PRIVADO con las tablas de las tareas a medias.
+- Anonimiza cada tarea una sola vez: si repites, los codigos cambian y los
+  que tiene la IA dejan de servir.

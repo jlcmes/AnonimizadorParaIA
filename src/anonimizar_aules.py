@@ -47,7 +47,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-__version__ = "0.5"  # versión en pruebas
+__version__ = "1.0"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PRIVADO_DIR = SCRIPT_DIR / "PRIVADO"
 
@@ -56,7 +56,8 @@ RE_ENTREGA = re.compile(
     r"^(?P<nombre>.+?)_(?P<id>\d+)_assignsubmission_(?P<plugin>[a-z]+)_?(?P<resto>.*)$"
 )
 # Con "Envíos anónimos" activado, Aules pone "Participante 123456"
-RE_PARTICIPANTE = re.compile(r"^(participante|participant)\s*(\d+)$", re.I)
+# (con grupos, delante va el nombre del grupo: "SMR1A-Participante 123456")
+RE_PARTICIPANTE = re.compile(r"^(?:.*-)?(participante|participant)\s*(\d+)$", re.I)
 
 PARTICULAS = {"de", "del", "la", "las", "los", "el", "y", "i", "da", "das",
               "do", "dos", "van", "von", "der", "di", "le", "san", "santa"}
@@ -82,26 +83,49 @@ def sin_tildes(s: str) -> str:
 
 
 def clave(nombre: str) -> str:
-    return " ".join(sin_tildes(nombre).lower().split())
+    return " ".join(sin_tildes(nombre).lower().replace(",", " ").split())
 
 
-VARIANTES = {"a": "aáàâä", "e": "eéèêë", "i": "iíìîï", "o": "oóòôö",
-             "u": "uúùûü", "n": "nñ", "c": "cç"}
+def _variantes():
+    """Para cada letra base, todas sus formas con tilde, diéresis, cedilla...
+    (latín, griego y cirílico): así "Ștefan", "Țurcanu" o "Gonçal" se
+    reconocen aunque en el texto se escriban con o sin el signo."""
+    v = {}
+    for cp in [*range(0xC0, 0x250), *range(0x370, 0x500), *range(0x1E00, 0x1F00)]:
+        ch = chr(cp)
+        if not ch.isalpha() or ch != ch.lower() or len(ch.upper()) != 1:
+            continue
+        base = sin_tildes(ch)
+        if len(base) == 1 and base != ch:
+            v.setdefault(base, set()).add(ch)
+    return {b: b + "".join(sorted(s)) for b, s in v.items()}
+
+
+VARIANTES = _variantes()
+# "l·l" valenciana: Col·lado se escribe también Col.lado, Col-lado o Collado
+PUNTO_VOLADO = "[·.•-]?"
 
 
 def clase(ch: str, solo_mayus: bool = False) -> str:
     """Clase regex que acepta la letra con o sin tilde (y en mayúscula/minúscula)."""
     base = sin_tildes(ch).lower()
-    vs = VARIANTES.get(base, base)
-    chars = vs.upper() if solo_mayus else vs + vs.upper()
-    return "[" + "".join(re.escape(c) for c in sorted(set(chars))) + "]"
+    chars = set()
+    for c in VARIANTES.get(base, base):
+        if len(c.upper()) == 1:
+            chars.add(c.upper())
+        if not solo_mayus:
+            chars.add(c)
+    return "[" + "".join(re.escape(c) for c in sorted(chars or {ch})) + "]"
+
+
+def _caracter(ch: str, solo_mayus: bool = False) -> str:
+    if ch.isalpha():
+        return clase(ch, solo_mayus)
+    return PUNTO_VOLADO if ch == "·" else re.escape(ch)
 
 
 def patron_flexible(palabra: str, primera_mayus: bool) -> str:
-    p = clase(palabra[0], primera_mayus)
-    for ch in palabra[1:]:
-        p += clase(ch) if ch.isalpha() else re.escape(ch)
-    return p
+    return clase(palabra[0], primera_mayus) + "".join(_caracter(ch) for ch in palabra[1:])
 
 
 NO_LETRA_ANTES = r"(?<![^\W\d_])"
@@ -109,11 +133,30 @@ NO_LETRA_DESPUES = r"(?![^\W\d_])"
 
 
 RE_PALABRA = re.compile(r"[^\W\d_]{4,}")
+# Palabra de un nombre de archivo (con la l·l valenciana dentro)
+RE_PALABRA_FN = re.compile(r"[^\W\d_](?:[^\W\d_]|·(?=[^\W\d_]))*")
+RE_TOKEN = re.compile(r"[^\W\d_]+(?:·[^\W\d_]+)*")
 
 
 def tokens(texto: str):
-    return [t for t in re.findall(r"[^\W\d_]+", texto)
+    return [t for t in RE_TOKEN.findall(texto)
             if t.lower() not in PARTICULAS]
+
+
+def norma(palabra: str) -> str:
+    """Forma de comparar palabras: sin tildes, en minúsculas y sin el punto volado."""
+    return re.sub(r"[·.•-]", "", sin_tildes(palabra).lower())
+
+
+def trozos_camel(w: str):
+    """'TrabajoJuanPerez' -> ['Trabajo', 'Juan', 'Perez']"""
+    partes, ini = [], 0
+    for i in range(1, len(w)):
+        if w[i - 1].islower() and w[i].isupper():
+            partes.append(w[ini:i])
+            ini = i
+    partes.append(w[ini:])
+    return partes
 
 
 # --------------------------------------------------------------------------
@@ -122,6 +165,7 @@ def tokens(texto: str):
 class Anonimizador:
     def __init__(self, alumnos: dict, borrar_nia: bool):
         """alumnos: {codigo: nombre_completo}"""
+        alumnos = {c: unicodedata.normalize("NFC", n) for c, n in alumnos.items()}
         self.reglas = []  # (regex compilada, reemplazo)
 
         # 1) Datos con formato fijo (antes que los nombres: los emails llevan nombres)
@@ -129,43 +173,69 @@ class Anonimizador:
             (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "[EMAIL]"),
             (re.compile(r"(?<![\w])[XYZxyz][\s-]?\d{7}[\s-]?[A-Za-z](?![\w])"), "[DNI]"),
             (re.compile(r"(?<![\w])\d{8}[\s-]?[A-Za-z](?![\w])"), "[DNI]"),
+            (re.compile(r"(?<![\w.])\d{2}\.\d{3}\.\d{3}[\s-]?[A-Za-z](?![\w])"), "[DNI]"),   # 12.345.678-Z
             (re.compile(r"(?<![\d+])(?:\+34[\s-]?)?[6789]\d{2}(?:[\s-]?\d{3}[\s-]?\d{3}|(?:[\s-]?\d{2}){3})(?!\d)"), "[TELEFONO]"),
+            (re.compile(r"(?<![\d+])(?:\+34[\s-]?)?[6789]\d[\s-]\d{3}(?:[\s-]?\d{2}){2}(?!\d)"), "[TELEFONO]"),  # 96 123 45 67
         ]
         if borrar_nia:
             self.reglas.append((re.compile(r"(?<!\d)\d{8}(?!\d)"), "[NIA]"))
 
         # 2) Usuarios / nombres pegados: juanperez, juan.perez, jperez, jperezgarcia...
-        pegados = []
+        pegados = {}
         # 3) Palabras sueltas del nombre (solo si van en mayúscula inicial o todo mayúsculas)
         duenos = {}
+        propias = {}      # codigo -> palabras de su nombre (2 letras o más)
+        duenos_n = {}     # palabra normalizada -> códigos
         for codigo, nombre in alumnos.items():
             nombres, apellidos = self._partes(nombre)
             for t in nombres + apellidos:
+                k = sin_tildes(t).lower()
                 if len(t) >= 3:
-                    duenos.setdefault(sin_tildes(t).lower(), set()).add(codigo)
-            if nombres and apellidos:
-                n = sin_tildes(nombres[0]).lower()
-                s1 = sin_tildes(apellidos[0]).lower()
-                s2 = sin_tildes(apellidos[1]).lower() if len(apellidos) > 1 else None
-                sep = r"[._-]?"
-                cola = f"(?:{sep}{patron_flexible(s2, False)})?" if s2 else ""
-                if len(n + s1) >= 5:
-                    pegados.append((patron_flexible(n, False) + sep +
-                                    patron_flexible(s1, False) + cola, codigo))
-                if len(s1) >= 4:
-                    pegados.append((clase(n[0]) + sep +
-                                    patron_flexible(s1, False) + cola, codigo))
-        pegados.sort(key=lambda x: -len(x[0]))
+                    duenos.setdefault(k, set()).add(codigo)
+                if len(t) >= 2:
+                    if k not in propias.setdefault(codigo, []):
+                        propias[codigo].append(k)
+                    duenos_n.setdefault(norma(t), set()).add(codigo)
+            for noms, aps in self._ordenes(nombre, nombres, apellidos):
+                for pat in self._pegados(noms, aps):
+                    pegados.setdefault(pat, codigo)
+        pegados = sorted(pegados.items(), key=lambda x: -len(x[0]))
         for pat, codigo in pegados:
             self.reglas.append((re.compile(NO_LETRA_ANTES + pat + NO_LETRA_DESPUES),
                                 f"[{codigo}]"))
+        # En el texto OCR los separadores se pierden ("C:\\Users\\jperez" -> "lUsersjperez"):
+        # allí los usuarios se buscan también pegados a otras letras.
+        self.pegados_ocr = [(re.compile(pat), f"[{codigo}]") for pat, codigo in pegados]
 
+        # Nombre y apellidos seguidos, escritos como sea (también en minúsculas:
+        # "juan pérez", "pérez garcía, juan"). Cada palabra sola en minúsculas
+        # no se toca (podría ser una palabra corriente: rosa, blanco, pilar...).
+        parts = "|".join(patron_flexible(x, False)
+                         for x in sorted(PARTICULAS, key=lambda x: (-len(x), x)))
+        sep = r"(?:[ \t,-]+(?:" + parts + r")" + NO_LETRA_DESPUES + r")*[ \t,-]+"
+        self.duenos_n = duenos_n
+        self.secuencias = []
+        for codigo, ks in propias.items():
+            alt = "|".join(patron_flexible(k, False) for k in sorted(ks, key=lambda x: (-len(x), x)))
+            self.secuencias.append((re.compile(
+                NO_LETRA_ANTES + f"(?:{alt})(?:{sep}(?:{alt}))+" + NO_LETRA_DESPUES), codigo))
+
+        self.reglas_palabras = []
         for tok, cods in sorted(duenos.items(), key=lambda x: -len(x[0])):
             reemplazo = f"[{next(iter(cods))}]" if len(cods) == 1 else "[ALUMNO]"
-            normal = patron_flexible(tok, True)                      # Pérez / PÉREZ
-            mayus = "".join(clase(c, True) for c in tok)             # PEREZ
-            self.reglas.append((re.compile(
+            normal = patron_flexible(tok, True)                       # Pérez / PÉREZ
+            mayus = "".join(_caracter(c, True) for c in tok)          # PEREZ
+            self.reglas_palabras.append((re.compile(
                 NO_LETRA_ANTES + f"(?:{mayus}|{normal})" + NO_LETRA_DESPUES), reemplazo))
+
+        # Para nombres de archivo: cualquier palabra del nombre, sin importar mayúsculas
+        self.tokens_ci = {}
+        for t, c in duenos.items():
+            rep = f"[{next(iter(c))}]" if len(c) == 1 else "[ALUMNO]"
+            self.tokens_ci[t] = rep
+            self.tokens_ci.setdefault(t.replace("·", ""), rep)
+        # ...y, si tienen 4 letras o más, también dentro de otra palabra (practicajuanperez.pdf)
+        self.largos = sorted((t for t in self.tokens_ci if len(t) >= 4), key=lambda x: (-len(x), x))
 
         # Para el texto OCR: nombres con hasta 1-2 letras mal leídas
         self.aprox = {t: (f"[{next(iter(c))}]" if len(c) == 1 else "[ALUMNO]")
@@ -187,6 +257,46 @@ class Anonimizador:
         if len(t) == 2:
             return t[:1], t[1:]
         return t, []
+
+    @staticmethod
+    def _ordenes(nombre, nombres, apellidos):
+        """Órdenes posibles del nombre: el normal y, por si Aules lo da como
+        "Apellido1 Apellido2 Nombre", el inverso."""
+        ordenes = [(nombres, apellidos)]
+        t = tokens(nombre)
+        if "," not in nombre and len(t) in (2, 3):
+            ordenes.append((t[-1:], t[:-1]))
+        return ordenes
+
+    @staticmethod
+    def _pegados(nombres, apellidos):
+        if not (nombres and apellidos):
+            return []
+        n = sin_tildes(nombres[0]).lower()
+        s1 = sin_tildes(apellidos[0]).lower()
+        s2 = sin_tildes(apellidos[1]).lower() if len(apellidos) > 1 else None
+        sep = r"[._-]?"
+        cola = f"(?:{sep}{patron_flexible(s2, False)})?" if s2 else ""
+        pats = []
+        if len(n + s1) >= 5:
+            pats.append(patron_flexible(n, False) + sep + patron_flexible(s1, False) + cola)
+        if len(s1) >= 4:
+            pats.append(clase(n[0]) + sep + patron_flexible(s1, False) + cola)
+            if len(nombres) >= 2:              # María José García -> mjgarcia
+                pats.append(clase(n[0]) + sep + clase(sin_tildes(nombres[1])[0]) + sep +
+                            patron_flexible(s1, False) + cola)
+        return pats
+
+    def _secuencia(self, m, codigo, n):
+        """Reemplazo de "juan pérez": el código si solo hay un alumno con todas
+        esas palabras; [ALUMNO] si hay varios."""
+        cods = None                            # alumnos que tienen TODAS esas palabras
+        for w in re.split(r"[ \t,-]+", m.group(0)):
+            k = norma(w)
+            if k and k not in PARTICULAS and k in self.duenos_n:
+                cods = self.duenos_n[k] if cods is None else cods & self.duenos_n[k]
+        n[0] += 1
+        return f"[{codigo}]" if not cods or len(cods) == 1 else "[ALUMNO]"
 
     @staticmethod
     def _distancia(a: str, b: str, maximo: int) -> int:
@@ -221,8 +331,53 @@ class Anonimizador:
             return w
 
         def bloque(m):
-            return RE_PALABRA.sub(palabra, m.group(1))
+            b = m.group(1)
+            for rx, rep in self.pegados_ocr:
+                b, k = rx.subn(rep, b)
+                n[0] += k
+            return RE_PALABRA.sub(palabra, b)
         texto = re.sub(re.escape(OCR_INI) + r"(.*?)" + re.escape(OCR_FIN), bloque, texto, flags=re.S)
+        return texto, n[0]
+
+    def nombre_archivo(self, nombre: str) -> str:
+        """Los nombres de archivo suelen ir en minúsculas (entrega_marta.odt):
+        además de las reglas normales, se sustituye cualquier palabra del nombre
+        del alumno sin importar mayúsculas."""
+        return self(FN_INI + nombre + FN_FIN)[0]
+
+    def _palabra_fn(self, w: str, n) -> str:
+        k = sin_tildes(w).lower()
+        rep = self.tokens_ci.get(k) or self.tokens_ci.get(k.replace("·", ""))
+        if rep:
+            n[0] += 1
+            return rep
+        if len(k) != len(w):
+            return w
+        salida, i = [], 0
+        while i < len(k):
+            for tok in self.largos:
+                if k.startswith(tok, i):
+                    salida.append(self.tokens_ci[tok])
+                    n[0] += 1
+                    i += len(tok)
+                    break
+            else:
+                salida.append(w[i])
+                i += 1
+        return "".join(salida)
+
+    def _nombres_archivo(self, texto: str):
+        n = [0]
+
+        def palabra(m):
+            w = m.group(0)
+            if len(w) < 3:
+                return w
+            return "".join(self._palabra_fn(t, n) for t in trozos_camel(w))
+
+        def bloque(m):
+            return RE_PALABRA_FN.sub(palabra, m.group(1))
+        texto = re.sub(re.escape(FN_INI) + r"(.*?)" + re.escape(FN_FIN), bloque, texto, flags=re.S)
         return texto, n[0]
 
     def __call__(self, texto: str):
@@ -231,7 +386,16 @@ class Anonimizador:
         for rx, rep in self.reglas:
             texto, n = rx.subn(rep, texto)
             total += n
+        cuenta = [0]
+        for rx, codigo in self.secuencias:
+            texto = rx.sub(lambda m, c=codigo: self._secuencia(m, c, cuenta), texto)
+        total += cuenta[0]
+        for rx, rep in self.reglas_palabras:
+            texto, n = rx.subn(rep, texto)
+            total += n
         texto, n = self._aproximado(texto)
+        total += n
+        texto, n = self._nombres_archivo(texto)
         total += n
         texto = texto.replace(OCR_INI, "").replace(OCR_FIN, "")
         for _ in range(3):
@@ -247,6 +411,7 @@ class Anonimizador:
 USAR_OCR = True          # se desactiva con --sin-ocr
 _MOTOR_OCR = None
 OCR_INI, OCR_FIN = "\u2063OCR\u2063", "\u2063/OCR\u2063"   # marcas invisibles para el anonimizador
+FN_INI, FN_FIN = "\u2063FN\u2063", "\u2063/FN\u2063"        # nombres de archivo
 
 
 def motor_ocr():
@@ -299,8 +464,9 @@ def sustituir_imagenes(md: str, base: Path = None):
 
     def rep(m):
         ruta = m.group(1) or ""
-        f = (base / ruta) if base and ruta else None
-        if f and f.is_file():
+        f = (base / ruta).resolve() if base and ruta and "://" not in ruta else None
+        # solo imágenes extraídas del propio documento (nunca rutas como /home/...)
+        if f and f.is_file() and base.resolve() in f.parents:
             n[0] += 1
             return bloque_ocr(ocr_imagen(f.read_bytes()))
         return "*[imagen omitida]*"
@@ -322,6 +488,8 @@ def leer_texto(p: Path) -> str:
 def convertir_pdf(p: Path):
     import pymupdf
     with pymupdf.open(str(p)) as d:
+        if d.needs_pass:
+            return "", "PDF protegido con contraseña: revísalo a mano"
         con_texto = [i for i, pg in enumerate(d) if len(pg.get_text().strip()) >= 20]
         n_paginas = len(d)
     # 1) Páginas con texto: Markdown con pymupdf4llm SIN su OCR propio
@@ -535,19 +703,42 @@ def convertir_ods(p: Path, max_filas: int = 200, max_cols: int = 30):
     return "\n".join(salida), aviso
 
 
+# Límites contra "bombas" de compresión (ZIP pequeños que ocupan gigas al abrirlos)
+MAX_ZIP_AULES = 8 * 1024 ** 3        # todo el ZIP de Aules descomprimido
+MAX_COMPRIMIDO = 1024 ** 3           # un comprimido dentro de una entrega
+MAX_ENTRADAS = 20000
+
+
+def zip_razonable(z: zipfile.ZipFile, maximo: int) -> bool:
+    infos = z.infolist()
+    return len(infos) <= MAX_ENTRADAS and sum(i.file_size for i in infos) <= maximo
+
+
+def copiar_entrada(z: zipfile.ZipFile, info: zipfile.ZipInfo, destino: Path):
+    """Extrae una entrada sin cargarla entera en memoria."""
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with z.open(info) as origen, destino.open("wb") as f:
+        shutil.copyfileobj(origen, f, 1024 * 1024)
+
+
 # Archivos comprimidos: ZIP con Python; RAR y 7z con herramientas del sistema
 def extraer_comprimido(p: Path, destino: Path) -> str:
     """Devuelve "ok", "sin_herramienta" o "fallo"."""
     ext = p.suffix.lower()
     if ext == ".zip":
-        with zipfile.ZipFile(p) as z:
-            for k, info in enumerate(z.infolist()):
-                if info.is_dir() or "__MACOSX" in info.filename:
-                    continue
-                rel = Path(*[x for x in Path(nombre_zip(info)).parts if x not in ("..", "/", "\\")])
-                f = destino / f"{k:03d}" / rel.name
-                f.parent.mkdir(parents=True, exist_ok=True)
-                f.write_bytes(z.read(info))
+        try:
+            with zipfile.ZipFile(p) as z:
+                if not zip_razonable(z, MAX_COMPRIMIDO):
+                    return "fallo"
+                for k, info in enumerate(z.infolist()):
+                    if info.is_dir() or "__MACOSX" in info.filename:
+                        continue
+                    nombre = Path(nombre_zip(info).replace("\\", "/")).name
+                    if nombre in ("", ".", ".."):
+                        continue
+                    copiar_entrada(z, info, destino / f"{k:03d}" / nombre)
+        except (zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError, ValueError):
+            return "fallo"                    # dañado, con contraseña o método no admitido
         return "ok"
     candidatos = []
     if sys.platform == "win32":
@@ -588,7 +779,10 @@ def convertir(p: Path, tmp: Path, profundidad: int = 0):
             os.chdir(media)          # rutas de imagen relativas y sin espacios
             try:
                 md = pypandoc.convert_file(str(p.resolve()), "gfm", format=PANDOC[ext],
-                                           extra_args=["--wrap=none", "--extract-media=."])
+                                           # --sandbox: pandoc no descarga imágenes de
+                                           # internet ni lee otros archivos del ordenador
+                                           extra_args=["--wrap=none", "--extract-media=.",
+                                                       "--sandbox"])
             finally:
                 os.chdir(anterior)
             md, _ = sustituir_imagenes(md, media)
@@ -634,13 +828,14 @@ def convertir(p: Path, tmp: Path, profundidad: int = 0):
                 if f.name.startswith(".") or f.name.lower() in ("thumbs.db", "desktop.ini"):
                     continue
                 md, av = convertir(f, tmp, profundidad + 1)
-                partes.append(f"#### {f.name}\n\n{md}")
+                partes.append(f"#### {FN_INI}{f.name}{FN_FIN}\n\n{md}")
                 if av:
-                    avisos.append(f"{f.name}: {av}")
+                    avisos.append(f"{FN_INI}{f.name}{FN_FIN}: {av}")
             return "\n".join(partes), ("; ".join(avisos) or None)
         return "", f"formato {ext or 'sin extensión'} no convertido: revísalo a mano"
     except Exception as e:  # noqa: BLE001
-        return "", f"error al convertir ({type(e).__name__}: {e})"
+        # el mensaje puede llevar rutas con nombres: se anonimiza como un nombre de archivo
+        return "", f"error al convertir ({FN_INI}{type(e).__name__}: {e}{FN_FIN})"
 
 
 # --------------------------------------------------------------------------
@@ -683,7 +878,7 @@ def guardar_tabla(ruta: Path, filas):
     fd = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
-        w.writerow(["codigo", "alumno"])
+        w.writerow(["codigo", "alumno", "id"])
         w.writerows(sorted(filas, key=lambda r: clave(r[1])))
 
 
@@ -732,14 +927,17 @@ def extraer_zip_seguro(origen: Path, base: Path):
     """Extrae el ZIP de Aules corrigiendo nombres y sin salir de 'base'."""
     base.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(origen) as z:
+        if not zip_razonable(z, MAX_ZIP_AULES):
+            sys.exit("[X] El ZIP es demasiado grande al descomprimirlo (o está manipulado).")
         for info in z.infolist():
             partes = [x for x in Path(nombre_zip(info).replace("\\", "/")).parts
-                      if x not in ("..", "/", "") and not x.endswith(":")]
+                      if x not in ("..", ".", "/", "") and not x.endswith(":")]
             if not partes or info.is_dir():
                 continue
             destino = base.joinpath(*partes)
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            destino.write_bytes(z.read(info))
+            if destino.is_dir():
+                continue
+            copiar_entrada(z, info, destino)
 
 
 def recoger_archivos(origen: Path, tmp: Path):
@@ -755,7 +953,7 @@ def recoger_archivos(origen: Path, tmp: Path):
             base = hijos[0]
     lista = []
     for f in sorted(base.rglob("*")):
-        if f.is_file() and "__MACOSX" not in f.parts:
+        if f.is_file() and not f.is_symlink() and "__MACOSX" not in f.parts:
             rel = f.relative_to(base)
             lista.append((rel.parts[0], Path(*rel.parts[1:]) if len(rel.parts) > 1 else None, f))
     return lista
@@ -794,13 +992,25 @@ def main():
     salida = Path(args.salida) if args.salida else origen.parent / f"{origen.stem}_anonimizado"
     ruta_tabla = PRIVADO_DIR / f"{origen.stem}.csv"
 
+    if salida.exists() and (not salida.is_dir() or (any(salida.iterdir()) and not
+                                                     (salida / "00_todas_las_entregas.md").exists())):
+        sys.exit(f"[X] La carpeta de salida {salida} ya existe y no es de una anonimización anterior: "
+                 "elige otra.")
+
     tmp = Path(tempfile.mkdtemp(prefix="aules_"))
     try:
-        archivos = recoger_archivos(origen, tmp)
+        try:
+            archivos = recoger_archivos(origen, tmp)
+        except Exception as e:  # noqa: BLE001  (dañado, con contraseña, método no admitido...)
+            sys.exit(f"[X] No puedo abrir {origen.name} como ZIP ({type(e).__name__}). "
+                     "Descarga otra vez las entregas desde Aules.")
 
         # Agrupar por alumno
         entregas = {}        # clave_alumno o código -> lista de (nombre_archivo, ruta)
         alumnos_tarea = {}   # clave_alumno -> nombre tal como sale en Aules
+        # La clave es el número de participante de la carpeta (el mismo que la
+        # columna "Identificador" de la hoja de Aules): así dos alumnos que se
+        # llamen igual no se mezclan.
         for raiz, dentro, ruta in archivos:
             m = RE_ENTREGA.match(raiz)
             if not m:
@@ -812,10 +1022,10 @@ def main():
                 if part:
                     k = f"P{part.group(2)}"
                 else:
-                    k = "@" + clave(nombre)
+                    k = "@" + m.group("id")
                     alumnos_tarea[k] = nombre
                 nombre_arch = m.group("resto") if dentro is None else str(dentro)
-                if m.group("plugin") == "onlinetext":
+                if m.group("plugin") == "onlinetext" and nombre_arch.lower().endswith("onlinetext.html"):
                     nombre_arch = "texto_en_linea.html"
             entregas.setdefault(k, []).append((nombre_arch or ruta.name, ruta))
 
@@ -825,9 +1035,12 @@ def main():
         entregas = {codigo_de.get(k, k): v for k, v in entregas.items()}
         alumnos = {codigo_de[k]: alumnos_tarea[k] for k in claves}
         if ruta_tabla.exists():
-            print(f"(Esta tarea ya se había anonimizado: se generan códigos nuevos y se sustituye su tabla)")
+            print("\n[!] Esta tarea ya se había anonimizado. Si continúas, los alumnos reciben códigos")
+            print("    NUEVOS y las notas que te dé la IA con los códigos anteriores ya no servirán.")
+            if sys.stdin and sys.stdin.isatty() and not preguntar_si("¿Anonimizarla de nuevo?"):
+                sys.exit("No se ha cambiado nada.")
         if alumnos:
-            guardar_tabla(ruta_tabla, list(alumnos.items()))
+            guardar_tabla(ruta_tabla, [(codigo_de[k], alumnos_tarea[k], k[1:]) for k in claves])
 
         anon = Anonimizador(alumnos, args.nia)
 
@@ -840,11 +1053,12 @@ def main():
             bloques = [f"# Entrega {codigo}\n"]
             for i, (nombre_arch, ruta) in enumerate(sorted(entregas[codigo]), 1):
                 md, aviso = convertir(ruta, tmp)
-                titulo, _ = anon(nombre_arch)
+                titulo = anon.nombre_archivo(nombre_arch)
                 bloques.append(f"\n## Archivo {i}: {titulo}\n")
                 if aviso:
                     bloques.append(f"\n> ⚠️ {aviso}\n")
-                    avisos_tot.append(f"  {codigo} · {nombre_arch}: {aviso}")
+                    avisos_tot.append(f"  {codigo} · {nombre_arch}: "
+                                      + aviso.replace(FN_INI, "").replace(FN_FIN, ""))
                 bloques.append("\n" + md.strip() + "\n")
                 n_arch += 1
             texto, n = anon("".join(bloques))

@@ -13,3 +13,6 @@ __pycache__/
 
 # Releases generadas
 dist/
+
+# Pruebas
+.pytest_cache/

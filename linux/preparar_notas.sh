@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Preparar notas v0.5 (en pruebas) - lanzador para Linux
+# Preparar notas v1.0 (en pruebas) - lanzador para Linux
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 PY="$DIR/.venv/bin/python"
 SRC="$DIR"; [ -f "$SRC/preparar_notas.py" ] || SRC="$(cd "$DIR/../src" 2>/dev/null && pwd)"

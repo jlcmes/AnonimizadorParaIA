@@ -18,7 +18,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 VERSION = re.search(r'__version__ = "([^"]+)"',
                     (RAIZ / "src" / "anonimizar_aules.py").read_text(encoding="utf-8")).group(1)
 DIST = RAIZ / "dist"
-COMUNES = [RAIZ / "README.md", RAIZ / "LICENSE", RAIZ / "docs" / "guia-profesorado.md", RAIZ / "docs" / "guia-professorat.md"] + sorted((RAIZ / "src").glob("*.py"))
+COMUNES = [RAIZ / "README.md", RAIZ / "LICENSE", RAIZ / "docs" / "guia-profesorado.md", RAIZ / "docs" / "guia-professorat.md",
+           RAIZ / "Tutorial_anonimizador_aules.pdf", RAIZ / "Tutorial_anonimizador_aules_va.pdf"] + sorted((RAIZ / "src").glob("*.py"))
 
 
 def añadir(z: zipfile.ZipFile, origen: Path, destino: str, ejecutable=False):
@@ -37,7 +38,8 @@ def crear(sistema: str):
         for f in COMUNES:
             añadir(z, f, f"{carpeta}/{f.name}")
         for f in sorted((RAIZ / sistema).iterdir()):
-            if f.is_file() and not f.name.startswith("."):
+            # solo los scripts y el LEEME (nunca tablas PRIVADO, CSV o ZIP de pruebas)
+            if f.is_file() and not f.name.startswith(".") and f.suffix in (".sh", ".bat", ".txt"):
                 añadir(z, f, f"{carpeta}/{f.name}", ejecutable=f.suffix == ".sh")
     print("Creado:", salida.relative_to(RAIZ))
 

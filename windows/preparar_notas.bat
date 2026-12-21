@@ -4,7 +4,7 @@ chcp 65001 >nul
 title Preparar notas - Anonimizador de Aules
 
 set "SRC=%~dp0"
-if not exist "%SRC%anonimizar_aules.py" set "SRC=%~dp0..\src\"
+if not exist "%SRC%preparar_notas.py" set "SRC=%~dp0..\src\"
 if not exist "%SRC%preparar_notas.py" (
   echo [X] Primero descomprime el ZIP del programa y ejecuta instalar.bat.
   pause

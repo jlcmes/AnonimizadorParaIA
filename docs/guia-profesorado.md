@@ -1,6 +1,6 @@
 # Anonimizador de Aules: guía para el profesorado
 
-Versión 0.5 (en pruebas) · Diciembre de 2026 · [Volver al README](../README.md) · [Guia en valencià](guia-professorat.md)
+Versión 1.0 (en pruebas) · Diciembre de 2026 · [Volver al README](../README.md) · [Guia en valencià](guia-professorat.md)
 
 ## Para qué sirve
 
@@ -12,21 +12,22 @@ Por qué hace falta: con la cuenta corporativa `@edu.gva.es`, Copilot funciona b
 
 Todo el proceso se hace en tu ordenador. Ni las entregas originales ni la lista de alumnos salen de él.
 
-Versión 0.5, en pruebas: úsala bajo tu responsabilidad. Está pensada para Aules y **no se ha probado en otras plataformas Moodle**, así que no se sabe cómo funcionará fuera de las de la GVA.
+Versión 1.0, en pruebas: úsala bajo tu responsabilidad. Está pensada para Aules y **no se ha probado en otras plataformas Moodle**, así que no se sabe cómo funcionará fuera de las de la GVA.
 
 ## Qué necesitas
 
 - Un ordenador con LliureX o con **Windows 10 u 11**, mejor el tuyo personal. Los equipos gestionados por la Conselleria pueden bloquear la instalación.
-- **Conexión a internet**, solo durante la instalación (se descargan unos 300 MB).
-- El ZIP de tu sistema, descargado de la página de Releases del repositorio en GitHub: `anonimizador-aules-v0.5-windows.zip` o `anonimizador-aules-v0.5-linux.zip`.
+- **Conexión a internet**, solo durante la instalación (se descargan unos 300 MB), y unos 700 MB libres en el disco.
+- El ZIP de tu sistema, descargado de la página de Releases del repositorio en GitHub: `anonimizador-aules-v1.0-windows.zip` o `anonimizador-aules-v1.0-linux.zip`.
 - No necesitas saber programar ni instalar nada a mano: el instalador lo hace todo.
+- Si no puedes instalar nada, usa la [versión web](#versión-web-sin-instalar-nada).
 
 ## Instalación en Windows (solo la primera vez)
 
-Tardas unos 10 minutos (se descargan unos 300 MB, sobre todo por el OCR) y no tienes que escribir nada. Si ya tenías una versión anterior, vuelve a ejecutar el instalador de la nueva.
+Tardas unos 10 minutos (se descargan unos 300 MB, sobre todo por el OCR) y no tienes que escribir nada. Si ya tenías una versión anterior, descomprime la nueva y ejecuta su instalador; antes, termina con Preparar notas las tareas que tengas a medias (o copia la carpeta PRIVADO de la versión anterior dentro de la nueva), porque sus tablas se quedan en la carpeta antigua.
 
-1. **Descomprime el ZIP.** Botón derecho sobre *anonimizador-aules-v0.5-windows.zip* → *Extraer todo…* → elige *Documentos* → *Extraer*. No lo ejecutes desde dentro del ZIP sin descomprimir: no funcionará.
-2. **Abre la carpeta** *anonimizador-aules-v0.5-windows* que se ha creado.
+1. **Descomprime el ZIP.** Botón derecho sobre *anonimizador-aules-v1.0-windows.zip* → *Extraer todo…* → elige *Documentos* → *Extraer*. No lo ejecutes desde dentro del ZIP sin descomprimir: no funcionará.
+2. **Abre la carpeta** *anonimizador-aules-v1.0-windows* que se ha creado.
 3. **Doble clic en `instalar.bat`.**
 4. Si aparece **"Windows protegió su PC"**, pulsa *Más información* → *Ejecutar de todas formas*. Sale porque el archivo viene de internet; es normal.
 5. Se abre una **ventana negra**. Espera sin cerrarla. Verás tres pasos:
@@ -39,10 +40,10 @@ Si en algún paso sale un mensaje con **\[X\]**, mira la sección *Problemas fre
 
 ## Instalación en LliureX
 
-Desde la versión 0.2 también funciona en LliureX. Solo hay que escribir una orden en la terminal, una vez.
+También funciona en LliureX y en otras distribuciones basadas en Ubuntu o Debian (el instalador se ha probado en Ubuntu 24.04, pero todavía no en un LliureX real). Solo hay que escribir una orden en la terminal, una vez.
 
 1. **Descomprime el ZIP** en tu carpeta personal, por ejemplo en *Documents*: clic derecho → *Extraer* → *Extraer aquí*.
-2. Entra en la carpeta *anonimizador-aules-v0.5-linux* con Dolphin, haz clic derecho en un hueco y elige **Abrir un terminal aquí**. Si no aparece, pulsa **F4**.
+2. Entra en la carpeta *anonimizador-aules-v1.0-linux* con Dolphin, haz clic derecho en un hueco y elige **Abrir terminal aquí** (o una opción parecida). Si no aparece, pulsa **F4**.
 3. Escribe `bash instalar.sh` y pulsa Intro.
 4. Si te pide la contraseña, es la de tu usuario de LliureX. Al escribirla no se ve nada; es normal.
 5. Espera a que ponga **LISTO** y pulsa Intro.
@@ -63,7 +64,7 @@ Truco: si activas **Envíos anónimos** en la configuración de la tarea (aparta
 ## Anonimizar las entregas
 
 1. **Arrastra el ZIP** de Aules y suéltalo encima del icono **Anonimizar Aules** del Escritorio.
-2. Se abre una ventana negra que muestra cada alumno con su código y cuántos datos ha quitado.
+2. Se abre una ventana negra que muestra cada alumno con su código y cuántos datos ha quitado. Al final pregunta si quieres borrar el ZIP original: responde **s** y pulsa Intro (las entregas siguen en Aules).
 3. Al terminar se abre sola una carpeta llamada como el ZIP terminada en **\_anonimizado**, junto al ZIP. Contiene:
    - **A473.md, A118.md…**: la entrega de cada alumno, en texto.
    - **00\_todas\_las\_entregas.md**: todas juntas en un solo archivo.
@@ -71,6 +72,8 @@ Truco: si activas **Envíos anónimos** en la configuración de la tarea (aparta
 5. **Abre 00\_todas\_las\_entregas.md** con el Bloc de notas en Windows (botón derecho → *Abrir con* → *Bloc de notas*) o con Kate en LliureX y repásalo por encima. Busca si queda algún nombre, sobre todo en las portadas.
 
 Puedes soltar varios ZIP a la vez, de distintas tareas. Cada uno genera su propia carpeta.
+
+**Anonimiza cada tarea una sola vez.** Si vuelves a soltar el mismo ZIP antes de pasar las notas, se generan códigos nuevos, se sustituye la tabla y los códigos que ya tiene la IA dejan de servir.
 
 ## Corregir con la IA
 
@@ -91,14 +94,19 @@ resume los errores que se repiten en varios alumnos.
 
 La IA solo **propone**. Revisa sus notas y comentarios antes de ponerlos: la evaluación la decides tú.
 
+- **Qué IA usar:** cualquiera que deje adjuntar archivos. Con la cuenta `@edu.gva.es`, Copilot está cubierto por el contrato de la Conselleria; con otras, sube solo lo anonimizado y, si la IA tiene la opción de no usar tus conversaciones para entrenar, desactívala.
+- **Escala de la nota:** el programa no la cambia. Si la calificación máxima de la tarea en Aules no es 10, pide la nota sobre esa máxima. Los decimales pueden ir con coma o con punto.
+- **Grupos grandes:** la IA puede cortar la respuesta o saltarse alumnos. Súbele los A473.md, A118.md… por tandas y pide un notas.csv por tanda; después arrastra todos los notas.csv a la vez, junto con la hoja, sobre Preparar notas.
+- Si la IA te muestra la tabla en pantalla en vez de darte un archivo, cópiala en el Bloc de notas (o en Kate) y guárdala como notas.csv.
+
 ## Pasar las notas a Aules
 
 Lo hace **Preparar notas**, sin copiar nada a mano. La primera vez activa en la configuración de la tarea, en *Tipos de retroalimentación*, la **Hoja de calificaciones fuera de línea** y los **Comentarios de retroalimentación**.
 
 1. Descarga el **notas.csv** que te ha dado la IA.
 2. En la lista de entregas de Aules, elige **Descargar hoja de calificaciones** en el menú de acciones.
-3. Selecciona los dos archivos a la vez y **arrástralos sobre el icono Preparar notas**.
-4. Junto a la hoja de Aules aparece el archivo **…\_RELLENA.csv**, con la nota y el comentario de cada alumno. Ábrelo con Excel o LibreOffice para revisarlo.
+3. Selecciona los dos archivos a la vez (clic en uno y, con la tecla **Ctrl** pulsada, clic en el otro) y **arrástralos sobre el icono Preparar notas**.
+4. Junto a la hoja de Aules aparece el archivo **…\_RELLENA.csv**, con la nota y el comentario de cada alumno. Ábrelo con Excel o LibreOffice para revisarlo y **ciérralo sin guardar**: si lo guardas, puede cambiar de formato y Aules podría no aceptarlo. Si quieres cambiar una nota, hazlo en Aules después de subir la hoja.
 5. En ese momento el programa **destruye la tabla de correspondencia**: la sobrescribe y la borra. Solo la conserva si la IA ha devuelto códigos que no están en la tabla (señal de que has elegido mal la tarea).
 6. **Revisa las notas.** Si un alumno se ha quedado sin nota o no aparece en la hoja, el programa crea además **notas\_con\_nombres\_….csv** para que no se pierda nada: ponle la nota a mano en Aules.
 7. En Aules elige **Subir hoja de calificaciones**, sube el archivo \_RELLENA.csv y confirma.
@@ -107,18 +115,33 @@ Si no usas la hoja de Aules, arrastra solo notas.csv: obtienes el listado con no
 
 Como la tabla ya no existe, si tienes que volver a corregir la misma tarea con la IA, **anonimízala otra vez desde el principio**: se generan códigos nuevos.
 
-## Cuándo borrar la tabla de correspondencia
+## Cuándo se borra la tabla de correspondencia
 
 La tabla se **destruye sola** al ejecutar Preparar notas. Mientras existe, las entregas anonimizadas y lo que te ha devuelto la IA se pueden relacionar con cada alumno; en cuanto se borra, ya no puede relacionarlas nadie, ni siquiera tú.
 
 - **Cómo se borra:** el programa sobrescribe el archivo con datos aleatorios antes de eliminarlo, para que no se pueda recuperar con programas de recuperación de archivos.
 - **Tablas olvidadas:** si anonimizas una tarea y nunca ejecutas Preparar notas, Anonimizar Aules borra esa tabla automáticamente pasados 30 días.
 - **El ZIP de Aules:** al terminar de anonimizar, el programa ofrece borrarlo, porque contiene los nombres y las entregas siguen en Aules.
+- **Dónde está:** en la carpeta PRIVADO, dentro de la carpeta del programa. Por eso no debes mover ni borrar esa carpeta mientras tengas tareas a medias.
 - **En LliureX**, la carpeta PRIVADO solo la puede abrir tu usuario.
 
 Lo que tienes que borrar tú cuando hayas subido las notas: el archivo `…_RELLENA.csv` y, si se creó, `notas_con_nombres_….csv`. Nunca subas a una IA nada de la carpeta PRIVADO.
 
 Un límite: en discos SSD, sobrescribir un archivo no garantiza destruirlo físicamente. Si tu equipo tiene el disco cifrado (BitLocker en Windows, cifrado de disco en LliureX), esa protección ya está cubierta.
+
+## Versión web (sin instalar nada)
+
+Si no puedes instalar programas, la página https://jlcmes.github.io/AnonimizadorParaIA/ hace lo mismo dentro del navegador. Todo se procesa en tu ordenador: la página no puede enviar nada a ningún otro sitio.
+
+1. **Anonimizar:** suelta el ZIP de Aules en el primer recuadro. El texto anonimizado aparece en la propia página: repásalo y, si ves un nombre, bórralo ahí mismo. Después pulsa **Descargar 00\_todas\_las\_entregas.md** y súbelo a la IA.
+2. **Preparar notas:** suelta a la vez notas.csv y la hoja de Aules en el segundo recuadro. Se descarga el \_RELLENA.csv y se borra la tabla.
+3. La web **no puede borrar el ZIP de Aules**: bórralo tú de *Descargas*.
+
+La tabla de correspondencia se guarda **en ese navegador**. Por eso:
+
+- Anonimiza y prepara las notas en el mismo ordenador y con el mismo navegador. Si vas a cambiar de equipo, usa **Guardar copia** y, en el otro, **Cargar copia**; esa copia lleva los nombres, así que bórrala al terminar.
+- **No uses una ventana privada o de incógnito** ni borres los datos de navegación entre los dos pasos: la tabla se perdería y tendrías que empezar de nuevo.
+- Las tablas olvidadas se borran solas a los 30 días, igual que en la versión de escritorio.
 
 ## Qué quita y qué no
 
@@ -159,6 +182,12 @@ Esta sección es orientativa y no es asesoramiento jurídico. Ante cualquier dud
 
 | Qué ves | Qué hacer |
 | --- | --- |
+| «Esta tarea ya se había anonimizado» / «Ya anonimizaste…» | Has vuelto a soltar el mismo ZIP. Si ya enviaste las entregas a la IA, responde que **no**: si aceptas, los códigos cambian y las notas de la IA ya no servirán. |
+| «Solo N de M códigos están en alguna tabla» | Las notas no son de esta tarea, o ya pasaste estas notas. No se ha borrado nada: comprueba que has elegido el notas.csv correcto. |
+| «No puedo escribir … ciérralo y repite» | Tienes abierta la hoja en Excel o LibreOffice. Ciérrala y vuelve a arrastrar los archivos. |
+| «Notas mayores que la calificación máxima» | La IA ha puntuado sobre otra escala. Pídele las notas sobre la escala de la tarea o corrígelas en Aules. |
+| «[!] No se pudo instalar el OCR» (instalador) | El programa funciona, pero no leerá imágenes ni PDF escaneados. Vuelve a ejecutar el instalador más tarde o usa la versión web. |
+| «El ZIP es demasiado grande para la versión web» | Usa la versión de escritorio, o descarga las entregas de Aules en varias tandas. |
 | "Windows protegió su PC" | *Más información* → *Ejecutar de todas formas* |
 | "Primero descomprime el ZIP" | Botón derecho sobre el ZIP → *Extraer todo…* y ejecuta instalar.bat desde la carpeta extraída |
 | "\[X\] No se pudo instalar Python" | Instálalo a mano desde [python.org/downloads](https://www.python.org/downloads/) marcando **Add python.exe to PATH**, y vuelve a ejecutar instalar.bat |
@@ -168,10 +197,11 @@ Esta sección es orientativa y no es asesoramiento jurídico. Ante cualquier dud
 | "Arrastra el ZIP encima" o "Arrastra encima…" | Has hecho doble clic en el icono. Hay que arrastrar los archivos y soltarlos encima |
 | "Este ZIP no parece una descarga de Aules" | Descárgalo otra vez con *Descargar todas las entregas*, sin descomprimirlo ni modificarlo |
 | "No he encontrado notas con códigos (A123)" | La IA no devolvió el formato pedido. Pídele de nuevo el archivo notas.csv con columnas codigo;nota;comentario |
-| "Ninguna tabla de PRIVADO contiene estos códigos" | La tabla ya se borró, o anonimizaste la tarea otra vez después de corregir (los códigos cambian). Vuelve a anonimizar y a corregir |
+| "Ninguna tabla de PRIVADO contiene estos códigos" o "No hay ninguna tabla en la carpeta PRIVADO" | La tabla ya se borró, anonimizaste la tarea otra vez después de corregir (los códigos cambian) o has instalado una versión nueva en otra carpeta. Vuelve a anonimizar y a corregir |
 | "Varias tablas encajan" | Escribe el número de la tabla con el nombre de la tarea correcta |
 | "No encontrados en la hoja de Aules" | Esos alumnos no están en la hoja: pon su nota a mano en Aules |
 | La hoja no tiene comentarios | Activa *Comentarios de retroalimentación* en la tarea y descarga la hoja otra vez |
-| Aules rechaza la hoja al subirla | Alguien cambió una nota en Aules después de descargar la hoja. Descárgala de nuevo y repite *Preparar notas* |
-| El icono del Escritorio dejó de funcionar | Has movido la carpeta del programa. Vuelve a ejecutar instalar.bat desde su nuevo sitio |
+| Al subir la hoja, Aules no cambia algunas notas | Esas notas se modificaron en Aules después de descargar la hoja. Sube otra vez el mismo \_RELLENA.csv marcando la casilla que permite actualizar los registros modificados más recientemente en Aules, o pon esas notas a mano. No repitas *Preparar notas*: la tabla ya se ha borrado |
+| Aules no acepta el archivo \_RELLENA.csv | Comprueba que subes el \_RELLENA.csv tal como lo creó el programa, sin haberlo guardado con Excel o LibreOffice |
+| El icono del Escritorio dejó de funcionar | Has movido la carpeta del programa. Vuelve a ejecutar el instalador (instalar.bat o instalar.sh) desde su nuevo sitio |
 | El antivirus avisa | Permite el archivo: es un programa de texto que puedes abrir y leer con el Bloc de notas |
