@@ -1,6 +1,7 @@
 // Conversión de las entregas a Markdown, dentro del navegador.
 // Equivale a la parte de conversión de src/anonimizar_aules.py.
 import { FN_INI, FN_FIN, OCR_INI, OCR_FIN } from "./anonimizador.js";
+import { L } from "./idioma.js";
 
 const JSZip = window.JSZip;
 let pdfjs = null;
@@ -14,7 +15,7 @@ const IMAGENES = new Set([".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".sv
 const ANTIGUOS = new Set([".doc", ".ppt", ".xls", ".pps", ".mdb"]);
 const PROXIMAMENTE = new Set([".rtf"]);
 export const opciones = { ocr: true };
-const IMG_OMITIDA = "*[imagen omitida]*";
+const IMG_OMITIDA = L`*[imagen omitida]*`;
 const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
   ".bmp": "image/bmp", ".webp": "image/webp", ".tif": "image/tiff", ".tiff": "image/tiff" };
 
@@ -44,10 +45,10 @@ async function ocrImagen(datos, mime = "image/png") {
   } catch (e) { console.error(e); return ""; }
 }
 
-function bloqueOcr(texto, titulo = "Imagen") {
-  if (!texto) return `*[${titulo.toLowerCase()} sin texto]*`;
+function bloqueOcr(texto, titulo = L`Imagen`) {
+  if (!texto) return L`*[${titulo.toLowerCase()} sin texto]*`;
   const lineas = texto.split("\n").map((l) => "> " + l).join("\n");
-  return `\n> **${titulo}** (texto obtenido por OCR, puede contener errores):\n>\n${OCR_INI}${lineas}${OCR_FIN}\n`;
+  return L`\n> **${titulo}** (texto obtenido por OCR, puede contener errores):\n>\n${OCR_INI}${lineas}${OCR_FIN}\n`;
 }
 
 /** Sustituye las marcas de imagen por su texto OCR. imgs: [[marca, bytes, mime]] */
@@ -225,7 +226,7 @@ async function convertirPptx(bytes) {
   for (const [i, ruta] of slides.entries()) {
     const doc = xml(await z.file(ruta).async("string"));
     const relsSlide = await relaciones(z, ruta.replace("slides/", "slides/_rels/") + ".rels");
-    salida.push(`### Diapositiva ${i + 1}\n`);
+    salida.push(L`### Diapositiva ${i + 1}\n`);
     const tree = doc.getElementsByTagNameNS("*", "spTree")[0];
     const visitar = (el) => {
       for (const n of hijos(el)) {
@@ -261,7 +262,7 @@ async function convertirPptx(bytes) {
           const cuerpo = Array.from(nd.getElementsByTagNameNS("*", "sp")).filter((sp) =>
             Array.from(sp.getElementsByTagNameNS("*", "ph")).some((ph) => ph.getAttribute("type") === "body"));
           const t = cuerpo.map(parrafos).join("\n").trim();
-          if (t) salida.push(`*Notas del orador:* ${t}\n`);
+          if (t) salida.push(L`*Notas del orador:* ${t}\n`);
         }
       }
     }
@@ -278,8 +279,8 @@ function convertirHoja(bytes, maxFilas = 200, maxCols = 30) {
   let recortado = false;
   for (const nombre of wb.SheetNames) {
     const ws = wb.Sheets[nombre];
-    salida.push(`### Hoja: ${nombre}\n`);
-    if (!ws["!ref"]) { salida.push("*(hoja vacía)*\n"); continue; }
+    salida.push(L`### Hoja: ${nombre}\n`);
+    if (!ws["!ref"]) { salida.push(L`*(hoja vacía)*\n`); continue; }
     const rango = window.XLSX.utils.decode_range(ws["!ref"]);
     const filas = Math.min(rango.e.r + 1, maxFilas), cols = Math.min(rango.e.c + 1, maxCols);
     recortado ||= rango.e.r + 1 > maxFilas || rango.e.c + 1 > maxCols;
@@ -301,16 +302,16 @@ function convertirHoja(bytes, maxFilas = 200, maxCols = 30) {
       datos.push(fila);
     }
     while (datos.length && !datos[datos.length - 1].some(Boolean)) datos.pop();
-    if (!datos.length) { salida.push("*(hoja vacía)*\n"); continue; }
+    if (!datos.length) { salida.push(L`*(hoja vacía)*\n`); continue; }
     let n = cols;
     while (n > 1 && !datos.some((f) => f[n - 1])) n--;
-    salida.push("| fila | " + Array.from({ length: n }, (_, c) => window.XLSX.utils.encode_col(c)).join(" | ") + " |");
+    salida.push(L`| fila | ` + Array.from({ length: n }, (_, c) => window.XLSX.utils.encode_col(c)).join(" | ") + " |");
     salida.push("|---|" + "---|".repeat(n));
     datos.forEach((f, i) => salida.push(`| ${i + 1} | ` + f.slice(0, n).join(" | ") + " |"));
-    if (formulas.length) salida.push("\n**Fórmulas** (con los nombres de función en inglés: SUM = SUMA):\n", ...formulas);
+    if (formulas.length) salida.push(L`\n**Fórmulas** (con los nombres de función en inglés: SUM = SUMA):\n`, ...formulas);
     salida.push("");
   }
-  return { md: salida.join("\n"), aviso: recortado ? `hoja muy grande: solo se incluyen ${maxFilas} filas y ${maxCols} columnas` : null };
+  return { md: salida.join("\n"), aviso: recortado ? L`hoja muy grande: solo se incluyen ${maxFilas} filas y ${maxCols} columnas` : null };
 }
 
 // ------------------------------------------------------------------ RAR y 7z (libarchive.js)
@@ -358,15 +359,15 @@ async function convertirPdf(bytes) {
         lienzo.width = Math.ceil(vista.width); lienzo.height = Math.ceil(vista.height);
         await pg.render({ canvasContext: lienzo.getContext("2d"), viewport: vista }).promise;
         const blob = await new Promise((ok) => lienzo.toBlob(ok, "image/png"));
-        paginas.push(bloqueOcr(await ocrImagen(blob), `Página ${i} escaneada`));
-      } else paginas.push(`*[página ${i} escaneada: OCR desactivado]*`);
+        paginas.push(bloqueOcr(await ocrImagen(blob), L`Página ${i} escaneada`));
+      } else paginas.push(L`*[página ${i} escaneada: OCR desactivado]*`);
     } else paginas.push(t);
   }
   await doc.destroy();
   return { md: paginas.join("\n\n"), escaneadas };
 }
 
-// ------------------------------------------------------------------ HTML (texto en línea de Aules)
+// ------------------------------------------------------------------ HTML (texto en línea de Moodle)
 function convertirHtml(texto) {
   const d = new DOMParser().parseFromString(texto, "text/html");
   d.querySelectorAll("img").forEach((i) => i.replaceWith(IMG_OMITIDA));
@@ -381,17 +382,17 @@ export async function convertir(nombre, bytes, profundidad = 0) {
   const ext = extension(nombre);
   try {
     const avisoImg = (imagenes, leidas) => !imagenes ? null
-      : leidas ? `${leidas} imagen(es) leída(s) con OCR: revisa el texto`
-        : `${imagenes} imagen(es) omitida(s)${opciones.ocr ? "" : " (OCR desactivado)"}`;
+      : leidas ? L`${leidas} imagen(es) leída(s) con OCR: revisa el texto`
+        : L`${imagenes} imagen(es) omitida(s)${opciones.ocr ? "" : L` (OCR desactivado)`}`;
     if (ext === ".docx" || ext === ".odt" || ext === ".pptx") {
       const f = { ".docx": convertirDocx, ".odt": convertirOdt, ".pptx": convertirPptx }[ext];
       const { md, imagenes, leidas } = await f(bytes);
-      return { md, aviso: avisoImg(imagenes, leidas) || (md.trim() ? null : "documento vacío") };
+      return { md, aviso: avisoImg(imagenes, leidas) || (md.trim() ? null : L`documento vacío`) };
     }
     if (ext === ".pdf") {
       const { md, escaneadas } = await convertirPdf(bytes);
-      return { md, aviso: !escaneadas ? null : opciones.ocr ? `${escaneadas} página(s) leída(s) con OCR: revisa que el texto sea correcto`
-        : `${escaneadas} página(s) escaneada(s) sin leer (OCR desactivado)` };
+      return { md, aviso: !escaneadas ? null : opciones.ocr ? L`${escaneadas} página(s) leída(s) con OCR: revisa que el texto sea correcto`
+        : L`${escaneadas} página(s) escaneada(s) sin leer (OCR desactivado)` };
     }
     if (ext === ".xlsx" || ext === ".xlsm" || ext === ".ods") return convertirHoja(bytes);
     if (ext === ".html" || ext === ".htm") return { md: convertirHtml(leerTexto(bytes)), aviso: null };
@@ -401,10 +402,10 @@ export async function convertir(nombre, bytes, profundidad = 0) {
       return { md: `${valla}${TEXTO[ext]}\n${c.trimEnd()}\n${valla}\n`, aviso: null };
     }
     if (IMAGENES.has(ext)) {
-      if (!opciones.ocr || ext === ".svg") return { md: IMG_OMITIDA + "\n", aviso: ext === ".svg" ? "imagen SVG no leída" : "imagen omitida (OCR desactivado)" };
-      return { md: bloqueOcr(await ocrImagen(bytes, MIME[ext])), aviso: "imagen leída con OCR: revisa el texto" };
+      if (!opciones.ocr || ext === ".svg") return { md: IMG_OMITIDA + "\n", aviso: ext === ".svg" ? L`imagen SVG no leída` : L`imagen omitida (OCR desactivado)` };
+      return { md: bloqueOcr(await ocrImagen(bytes, MIME[ext])), aviso: L`imagen leída con OCR: revisa el texto` };
     }
-    if (ANTIGUOS.has(ext)) return { md: "", aviso: `formato antiguo de Office (${ext}) no admitido: pide al alumno que lo guarde como .docx/.pptx/.xlsx, o revísalo a mano` };
+    if (ANTIGUOS.has(ext)) return { md: "", aviso: L`formato antiguo de Office (${ext}) no admitido: pide al alumno que lo guarde como .docx/.pptx/.xlsx, o revísalo a mano` };
     if ((ext === ".zip" || ext === ".rar" || ext === ".7z") && profundidad === 0) {
       let lista;
       try {
@@ -413,7 +414,7 @@ export async function convertir(nombre, bytes, profundidad = 0) {
           if (tamanoZip(z) > 1024 ** 3) throw new Error("demasiado grande");
           lista = Object.entries(z.files).filter(([, f]) => !f.dir).map(([r, f]) => [r, f]);
         } else lista = await extraerComprimido(bytes);
-      } catch (e) { return { md: "", aviso: `${ext} dañado, con contraseña, sospechoso o no admitido: revísalo a mano` }; }
+      } catch (e) { return { md: "", aviso: L`${ext} dañado, con contraseña, sospechoso o no admitido: revísalo a mano` }; }
       const partes = [], avisos = [];
       for (const [ruta, f] of lista) {
         if (ruta.includes("__MACOSX") || /(^|\/)\./.test(ruta)) continue;
@@ -426,11 +427,11 @@ export async function convertir(nombre, bytes, profundidad = 0) {
       }
       return { md: partes.join("\n"), aviso: avisos.join("; ") || null };
     }
-    if (PROXIMAMENTE.has(ext)) return { md: "", aviso: `formato ${ext} todavía no admitido en la versión web: usa la versión de escritorio o revísalo a mano` };
-    return { md: "", aviso: `formato ${ext || "sin extensión"} no convertido: revísalo a mano` };
+    if (PROXIMAMENTE.has(ext)) return { md: "", aviso: L`formato ${ext} todavía no admitido en la versión web: usa la versión de escritorio o revísalo a mano` };
+    return { md: "", aviso: L`formato ${ext || L`sin extensión`} no convertido: revísalo a mano` };
   } catch (e) {
-    if (e?.name === "PasswordException") return { md: "", aviso: "PDF protegido con contraseña: revísalo a mano" };
+    if (e?.name === "PasswordException") return { md: "", aviso: L`PDF protegido con contraseña: revísalo a mano` };
     // el mensaje puede llevar nombres: se anonimiza como un nombre de archivo
-    return { md: "", aviso: `error al convertir (${FN_INI}${e.message || e}${FN_FIN})` };
+    return { md: "", aviso: L`error al convertir (${FN_INI}${e.message || e}${FN_FIN})` };
   }
 }

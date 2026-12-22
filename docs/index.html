@@ -6,7 +6,7 @@
 <!-- La página solo puede cargar sus propios archivos (lector de PDF, OCR...) y no puede
      enviar nada a ningún otro sitio: todo se procesa en este navegador -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-<title>Anonimizador de Aules · versión web</title>
+<title data-t>Anonimizador para Moodle · versión web</title>
 <link rel="icon" href="data:,">
 <style>
   :root { --azul:#1d4f8f; --verde:#2e7d43; --rojo:#b03a37; --fondo:#f6f8fb; --linea:#d6dde6; }
@@ -14,6 +14,7 @@
   body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Liberation Sans",sans-serif; color:#1d1d1f; background:var(--fondo) }
   header { background:var(--azul); color:#fff; padding:18px 20px }
   header h1 { margin:0; font-size:1.45rem } header p { margin:4px 0 0; opacity:.9 }
+  header nav { float:right } header nav button { background:none; border:1px solid #ffffff66; padding:4px 12px; margin:0 0 0 6px; font-size:.9rem } header nav button[aria-pressed=true] { background:#fff; color:var(--azul) }
   main { max-width:960px; margin:0 auto; padding:16px 16px 40px }
   .tarjeta { background:#fff; border:1px solid var(--linea); border-radius:12px; padding:18px 20px; margin:16px 0 }
   .tarjeta h2 { margin:0 0 6px; color:var(--azul); font-size:1.2rem }
@@ -38,53 +39,54 @@
 </head>
 <body>
 <header>
-  <h1>Anonimizador de Aules</h1>
-  <p>Corrige con ayuda de una IA sin darle datos del alumnado · versión web <span id="version"></span></p>
+  <nav aria-label="Idioma / Language"><button type="button" data-idioma="en" lang="en">English</button><button type="button" data-idioma="es" lang="es">Castellano</button><button type="button" data-idioma="va" lang="ca-ES-valencia">Valencià</button></nav>
+  <h1 data-t>Anonimizador para Moodle</h1>
+  <p><span data-t>Corrige con ayuda de una IA sin darle datos del alumnado · versión web</span> <span id="version"></span></p>
 </header>
 <main>
-  <p class="privacidad">🔒 <b>Todo ocurre en este navegador.</b> La página solo carga sus propias piezas (el lector de PDF, el OCR…) desde este mismo sitio y tiene prohibido enviar nada a ningún otro: ni las entregas ni los nombres salen de tu ordenador.</p>
-  <p class="suave">📘 ¿Primera vez? Lee el <a href="https://github.com/jlcmes/AnonimizadorParaIA/blob/main/TUTORIAL.md" target="_blank" rel="noopener">tutorial paso a paso</a> (<a href="https://github.com/jlcmes/AnonimizadorParaIA/blob/main/TUTORIAL_va.md" target="_blank" rel="noopener">en valencià</a>) o la <a href="https://github.com/jlcmes/AnonimizadorParaIA/blob/main/docs/guia-profesorado.md" target="_blank" rel="noopener">guía completa</a> (<a href="https://github.com/jlcmes/AnonimizadorParaIA/blob/main/docs/guia-professorat.md" target="_blank" rel="noopener">en valencià</a>).</p>
-  <p class="pruebas">⚠️ <b>Versión en pruebas.</b> Úsala bajo tu responsabilidad y revisa siempre el texto antes de subirlo a la IA. Pensada para Aules (GVA): no se ha probado en otras plataformas Moodle.</p>
+  <p data-t class="privacidad">🔒 <b>Todo ocurre en este navegador.</b> La página solo carga sus propias piezas (el lector de PDF, el OCR…) desde este mismo sitio y tiene prohibido enviar nada a ningún otro: ni las entregas ni los nombres salen de tu ordenador.</p>
+  <p data-t class="suave">📘 ¿Primera vez? Lee el <a href="https://github.com/jlcmes/AnonimizadorParaIA/blob/main/TUTORIAL.md" target="_blank" rel="noopener">tutorial paso a paso</a> (<a href="https://github.com/jlcmes/AnonimizadorParaIA/blob/main/TUTORIAL_va.md" target="_blank" rel="noopener">en valencià</a>) o la <a href="https://github.com/jlcmes/AnonimizadorParaIA/blob/main/docs/guia-profesorado.md" target="_blank" rel="noopener">guía completa</a> (<a href="https://github.com/jlcmes/AnonimizadorParaIA/blob/main/docs/guia-professorat.md" target="_blank" rel="noopener">en valencià</a>).</p>
+  <p data-t class="pruebas">⚠️ <b>Versión en pruebas.</b> Funciona con las entregas descargadas de Moodle (incluida Aules, el Moodle de la GVA). Úsala bajo tu responsabilidad y revisa siempre el texto antes de subirlo a la IA.</p>
 
   <section class="tarjeta">
-    <h2>1 · Anonimizar las entregas</h2>
-    <p>En Aules, en la tarea, elige <b>Descargar todas las entregas</b>. Después suelta aquí el ZIP, sin descomprimirlo.</p>
-    <div class="zona" id="zona1">📦 <b>Suelta aquí el ZIP de Aules</b><br>o haz clic para elegirlo</div>
+    <h2 data-t>1 · Anonimizar las entregas</h2>
+    <p data-t>En Moodle, en la tarea, elige <b>Descargar todas las entregas</b>. Después suelta aquí el ZIP, sin descomprimirlo.</p>
+    <div data-t class="zona" id="zona1">📦 <b>Suelta aquí el ZIP de Moodle</b><br>o haz clic para elegirlo</div>
     <input type="file" id="archivo1" accept=".zip" hidden>
-    <label class="opcion"><input type="checkbox" id="ocr" checked> <b>Anonimizar también las imágenes y los PDF escaneados</b> (más lento, con OCR).<br><span class="suave">Desmárcalo si las entregas son solo texto o no necesitas las capturas: irá mucho más rápido y las imágenes no se envían a la IA (se omiten).</span></label><br>
-    <label><input type="checkbox" id="nia"> Borrar también los números de 8 cifras (NIA)</label>
+    <label data-t class="opcion"><input type="checkbox" id="ocr" checked> <b>Anonimizar también las imágenes y los PDF escaneados</b> (más lento, con OCR).<br><span class="suave">Desmárcalo si las entregas son solo texto o no necesitas las capturas: irá mucho más rápido y las imágenes no se envían a la IA (se omiten).</span></label><br>
+    <label data-t><input type="checkbox" id="nia"> Borrar también los números de 8 cifras (NIA)</label>
     <div id="log1"></div>
     <div id="res1" hidden>
       <div id="resumen1"></div>
-      <h3>Revisa el texto antes de subirlo</h3>
-      <p>Esto es lo que verá la IA. Busca si se ha escapado algún nombre, sobre todo en las portadas. Si encuentras uno, bórralo aquí mismo antes de descargar.</p>
+      <h3 data-t>Revisa el texto antes de subirlo</h3>
+      <p data-t>Esto es lo que verá la IA. Busca si se ha escapado algún nombre, sobre todo en las portadas. Si encuentras uno, bórralo aquí mismo antes de descargar.</p>
       <textarea id="vista" spellcheck="false"></textarea>
       <p>
-        <button id="descTodas">Descargar 00_todas_las_entregas.md</button>
-        <button id="copiar" class="sec">Copiar todo</button>
-        <button id="descZip" class="sec">Descargar un archivo por alumno (ZIP)</button>
+        <button data-t id="descTodas">Descargar 00_todas_las_entregas.md</button>
+        <button data-t id="copiar" class="sec">Copiar todo</button>
+        <button data-t id="descZip" class="sec">Descargar un archivo por alumno (ZIP)</button>
       </p>
-      <p class="suave">Sube a la IA ese archivo junto con el enunciado y la rúbrica, y pídele las notas en un archivo <code>notas.csv</code> con las columnas <code>codigo;nota;comentario</code>. Los cambios que hagas en el cuadro de texto se guardan en «00_todas_las_entregas.md» y en «Copiar todo», no en el ZIP por alumno.</p>
+      <p data-t class="suave">Sube a la IA ese archivo junto con el enunciado y la rúbrica, y pídele las notas en un archivo <code>notas.csv</code> con las columnas <code>codigo;nota;comentario</code>. Los cambios que hagas en el cuadro de texto se guardan en «00_todas_las_entregas.md» y en «Copiar todo», no en el ZIP por alumno.</p>
     </div>
   </section>
 
   <section class="tarjeta">
-    <h2>2 · Preparar notas</h2>
-    <p>Suelta aquí, a la vez, el <b>notas.csv</b> que te ha dado la IA y la <b>hoja de calificaciones</b> descargada de Aules. Se descargará la hoja rellena, lista para subirla a Aules, y se borrará la tabla de correspondencia.</p>
-    <div class="zona" id="zona2">📝 <b>Suelta aquí notas.csv y la hoja de Aules</b><br>o haz clic para elegirlos</div>
+    <h2 data-t>2 · Preparar notas</h2>
+    <p data-t>Suelta aquí, a la vez, el <b>notas.csv</b> que te ha dado la IA y la <b>hoja de calificaciones</b> descargada de Moodle. Se descargará la hoja rellena, lista para subirla a Moodle, y se borrará la tabla de correspondencia.</p>
+    <div data-t class="zona" id="zona2">📝 <b>Suelta aquí notas.csv y la hoja de Moodle</b><br>o haz clic para elegirlos</div>
     <input type="file" id="archivo2" accept=".csv,.md,.txt" multiple hidden>
     <div id="log2"></div>
   </section>
 
   <section class="tarjeta">
-    <h2>Tablas de correspondencia guardadas en este navegador</h2>
-    <p class="suave">Relacionan cada código con su alumno. Solo existen en este navegador, se borran al preparar las notas y, si se olvidan, a los 30 días. Anonimiza y prepara las notas <b>en el mismo ordenador y con el mismo navegador</b>, <b>no uses una ventana privada o de incógnito</b> y no borres los datos de navegación entre los dos pasos: en esos casos la tabla se pierde.</p>
+    <h2 data-t>Tablas de correspondencia guardadas en este navegador</h2>
+    <p data-t class="suave">Relacionan cada código con su alumno. Solo existen en este navegador, se borran al preparar las notas y, si se olvidan, a los 30 días. Anonimiza y prepara las notas <b>en el mismo ordenador y con el mismo navegador</b>, <b>no uses una ventana privada o de incógnito</b> y no borres los datos de navegación entre los dos pasos: en esos casos la tabla se pierde.</p>
     <p class="aviso-txt" id="purga"></p>
     <div id="tablas"></div>
-    <p class="suave">¿Vas a preparar las notas en otro ordenador o navegador? Usa <b>Guardar copia</b> y, en el otro, <button id="cargarCopia" class="peq sec2">Cargar copia</button>. La copia contiene los nombres: guárdala solo en tu ordenador o en el OneDrive del centro, y bórrala cuando termines.</p>
+    <p data-t class="suave">¿Vas a preparar las notas en otro ordenador o navegador? Usa <b>Guardar copia</b> y, en el otro, <button id="cargarCopia" class="peq sec2">Cargar copia</button>. La copia contiene los nombres: guárdala solo en tu ordenador o en el OneDrive del centro, y bórrala cuando termines.</p>
     <input type="file" id="archivoCopia" accept=".json" hidden>
   </section>
 </main>
-<footer>Software libre (licencia MIT) · Creado por José Luis Cebrián Márquez con la ayuda de Claude (Anthropic)</footer>
+<footer data-t>Software libre (licencia MIT) · Creado por José Luis Cebrián Márquez con la ayuda de Claude (Anthropic)</footer>
 </body>
 </html>

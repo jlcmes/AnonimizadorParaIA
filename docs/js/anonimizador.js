@@ -1,4 +1,4 @@
-// Anonimizador de Aules (versión web) — reglas de anonimización.
+// Anonimizador para Moodle (versión web) — reglas de anonimización.
 // Es una traducción directa de src/anonimizar_aules.py: si cambias una regla
 // allí, cámbiala también aquí.
 
@@ -94,7 +94,7 @@ function partes(nombre) {
   return [t, []];
 }
 
-/** Órdenes posibles del nombre: el normal y, por si Aules lo da como
+/** Órdenes posibles del nombre: el normal y, por si Moodle lo da como
  * "Apellido1 Apellido2 Nombre", el inverso. */
 function ordenes(nombre, nombres, apellidos) {
   const o = [[nombres, apellidos]];

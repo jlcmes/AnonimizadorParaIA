@@ -59,7 +59,7 @@ class TestWeb(unittest.TestCase):
         origen = self.url.rsplit("/", 1)[0]
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
-            ctx = b.new_context(accept_downloads=True)
+            ctx = b.new_context(accept_downloads=True, locale="es-ES")
             pg = ctx.new_page()
             fuera, errores = [], []
             pg.on("request", lambda r: fuera.append(r.url) if not r.url.startswith((origen, "blob:", "data:")) else None)
@@ -106,6 +106,21 @@ class TestWeb(unittest.TestCase):
             b.close()
         self.assertEqual(fuera, [], "la página ha pedido algo fuera de su origen")
         self.assertEqual(errores, [])
+
+    def test_idioma_del_navegador(self):
+        with sync_playwright() as p:
+            b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+            for loc, texto in [("en-US", "Anonymize the submissions"), ("fr-FR", "Anonymize the submissions"),
+                               ("ca-ES", "Anonimitzar els lliuraments"), ("es-MX", "Anonimizar las entregas"),
+                               ("eu-ES", "Anonimizar las entregas")]:
+                pg = b.new_context(locale=loc).new_page()
+                pg.goto(self.url)
+                self.assertIn(texto, pg.inner_text("main"), loc)
+                self.assertEqual(pg.evaluate("import('./js/idioma.js').then((m) => m.sinTraducir)"), [], loc)
+            pg.click("[data-idioma=en]")
+            pg.wait_for_url("**lang=en")
+            self.assertIn("Anonymize the submissions", pg.inner_text("main"))
+            b.close()
 
 
 if __name__ == "__main__":

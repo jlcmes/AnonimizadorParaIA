@@ -488,7 +488,7 @@ class TestProgramaCompleto(unittest.TestCase):
         with zipfile.ZipFile(otro, "w") as zz:
             zz.writestr("leeme.txt", "hola")
         r = self.p.anonimizar(otro)
-        self.assertIn("no parece una descarga de Aules", r.stdout)
+        self.assertIn("no parece una descarga de Moodle", r.stdout)
         self.assertEqual(self.p.tablas(), [])
 
     def test_carpeta_de_salida_ajena_no_se_borra(self):

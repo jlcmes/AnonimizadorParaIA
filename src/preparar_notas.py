@@ -8,10 +8,10 @@ Recibe (en cualquier orden):
   1. El archivo de notas que devuelve la IA (CSV o tabla Markdown) con las
      columnas codigo, nota y comentario.
   2. OPCIONAL: la "hoja de calificaciones fuera de línea" descargada de la
-     tarea de Aules (CSV).
+     tarea de Moodle (CSV).
 
 Busca en la carpeta PRIVADO la tabla de correspondencia de esa tarea y genera:
-  - <hoja de Aules>_RELLENA.csv      (lista para subir a Aules, si la diste)
+  - <hoja de Moodle>_RELLENA.csv      (lista para subir a Moodle, si la diste)
   - notas_con_nombres_<tarea>.csv  (solo si no diste la hoja o si algún alumno
                                      no se ha podido rellenar en ella)
 
@@ -30,9 +30,11 @@ import sys
 import unicodedata
 from pathlib import Path
 
-__version__ = "1.1"  # versión en pruebas
+from idioma import L, argumentos, carpeta_privada
+
+__version__ = "1.2"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
-PRIVADO_DIR = SCRIPT_DIR / "PRIVADO"
+PRIVADO_DIR = carpeta_privada(SCRIPT_DIR)
 RE_CODIGO = re.compile(r"\b(?:A\d{3}|P\d+)\b", re.I)
 
 
@@ -62,7 +64,7 @@ def preguntar_si(texto: str) -> bool:
     if not sys.stdin or not sys.stdin.isatty():
         return False
     try:
-        return input(texto + " (s/N): ").strip().lower() in ("s", "si", "sí", "y")
+        return input(texto + L(" (s/N): ")).strip().lower() in ("s", "si", "sí", "y", "yes")
     except EOFError:
         return False
 
@@ -137,9 +139,9 @@ def leer_notas_ia(filas):
     if not filas:
         return {}
     cab = filas[0]
-    ic = columna(cab, ["codigo", "codi", "code", "alumno"])
-    inota = columna(cab, ["nota", "calificacion", "qualificacio", "grade", "puntuacion"])
-    icom = columna(cab, ["comentario", "retroal", "feedback", "observ", "comentari"])
+    ic = columna(cab, ["codigo", "codi", "code", "alumno", "student"])
+    inota = columna(cab, ["nota", "calificacion", "qualificacio", "grade", "puntuacion", "score"])
+    icom = columna(cab, ["comentario", "retroal", "feedback", "observ", "comentari", "comment"])
     if ic is None or inota is None:          # sin cabecera reconocible
         ic, inota, icom = 0, 1, (2 if len(cab) > 2 else None)
         datos = filas
@@ -181,7 +183,7 @@ def leer_tabla(p: Path):
 def buscar_tabla(codigos):
     tablas = sorted(PRIVADO_DIR.glob("*.csv"), key=lambda t: -t.stat().st_mtime) if PRIVADO_DIR.exists() else []
     if not tablas:
-        sys.exit("[X] No hay ninguna tabla en la carpeta PRIVADO. ¿Ya la borraste?")
+        sys.exit(L("[X] No hay ninguna tabla en la carpeta PRIVADO. ¿Ya la borraste?"))
     puntuadas = []
     for t in tablas:
         try:
@@ -192,19 +194,19 @@ def buscar_tabla(codigos):
         if coinciden:
             puntuadas.append((coinciden, t, tabla))
     if not puntuadas:
-        sys.exit("[X] Ninguna tabla de PRIVADO contiene estos códigos. ¿Es la tarea correcta?")
+        sys.exit(L("[X] Ninguna tabla de PRIVADO contiene estos códigos. ¿Es la tarea correcta?"))
     puntuadas.sort(key=lambda x: -x[0])
     mejor = puntuadas[0]
     # Los códigos son aleatorios: una tabla de OTRA tarea puede compartir uno o
     # dos por casualidad. Si la mayoría no encaja, no es la tabla de esta tarea.
     if mejor[0] * 2 < len(codigos):
-        sys.exit(f"[X] Solo {mejor[0]} de {len(codigos)} códigos están en alguna tabla de PRIVADO: "
-                 "no parece la tarea correcta (¿ya pasaste estas notas?). No se ha borrado nada.")
+        sys.exit(L("[X] Solo {} de {} códigos están en alguna tabla de PRIVADO: no parece la tarea "
+                   "correcta (¿ya pasaste estas notas?). No se ha borrado nada.", mejor[0], len(codigos)))
     if len(puntuadas) > 1 and puntuadas[1][0] == mejor[0]:
-        print("Varias tablas encajan con estos códigos. ¿Cuál es la de esta tarea?")
+        print(L("Varias tablas encajan con estos códigos. ¿Cuál es la de esta tarea?"))
         nombre = elegir([p[1].name for p in puntuadas if p[0] == mejor[0]], "Número: ")
         if not nombre:
-            sys.exit("[X] No se eligió ninguna tabla.")
+            sys.exit(L("[X] No se eligió ninguna tabla."))
         mejor = next(p for p in puntuadas if p[1].name == nombre)
     return mejor[1], mejor[2][0], mejor[2][1]
 
@@ -216,21 +218,22 @@ def escribir(ruta: Path, contenido, encoding: str):
         with ruta.open("w", encoding=encoding, newline="") as f:
             contenido(f)
     except OSError as e:
-        sys.exit(f"[X] No puedo escribir {ruta.name} ({type(e).__name__}). Si está abierto en Excel "
-                 "o LibreOffice, ciérralo y repite. No se ha borrado nada.")
+        sys.exit(L("[X] No puedo escribir {} ({}). Si está abierto en Excel o LibreOffice, ciérralo "
+                   "y repite. No se ha borrado nada.", ruta.name, type(e).__name__))
 
 
 # --------------------------------------------------------------------------
 def main():
-    print(f"Preparar notas v{__version__} (en pruebas)")
-    rutas = [Path(a).expanduser().resolve() for a in sys.argv[1:]]
+    print(L("Preparar notas v{} (en pruebas)", __version__))
+    rutas = [Path(a).expanduser().resolve() for a in argumentos()]
     if not rutas:
-        sys.exit("Arrastra encima el archivo de notas de la IA (y, si quieres, la hoja de calificaciones de Aules).")
+        sys.exit(L("Arrastra encima el archivo de notas de la IA (y, si quieres, la hoja de "
+                   "calificaciones de Moodle)."))
 
     notas, hoja, ruta_hoja, ruta_notas = {}, None, None, None
     for r in rutas:
         if not r.is_file():
-            print(f"[!] No encuentro {r}")
+            print(L("[!] No encuentro {}", r))
             continue
         texto = leer(r)
         filas = filas_de_texto(texto)
@@ -242,26 +245,26 @@ def main():
                 notas.update(n)
                 ruta_notas = r
             else:
-                print(f"[!] {r.name}: no encuentro códigos tipo A123. Lo ignoro.")
+                print(L("[!] {}: no encuentro códigos tipo A123. Lo ignoro.", r.name))
     if not notas:
-        sys.exit("[X] No he encontrado notas con códigos (A123) en los archivos.")
+        sys.exit(L("[X] No he encontrado notas con códigos (A123) en los archivos."))
 
     cods_a = {c for c in notas if c.startswith("A")}
     if cods_a:
         ruta_tabla, tabla, ids = buscar_tabla(cods_a)
-        print(f"Tabla usada: {ruta_tabla.name}")
-    else:   # "Envíos anónimos" de Aules: códigos P123456, no hay tabla propia
+        print(L("Tabla usada: {}", ruta_tabla.name))
+    else:   # "Envíos anónimos" de Moodle: códigos P123456, no hay tabla propia
         ruta_tabla, tabla, ids = None, {}, {}
-    tabla.update({c: f"Participante {c[1:]}" for c in notas if c.startswith("P")})
+    tabla.update({c: L("Participante {}", c[1:]) for c in notas if c.startswith("P")})
     desconocidos = sorted(set(notas) - set(tabla))
     sin_nota = sorted(set(tabla) - set(notas))
     if ruta_notas is None:
         ruta_notas = rutas[0]
 
     if desconocidos:
-        print("[!] Códigos de la IA que no están en la tabla:", ", ".join(desconocidos))
+        print(L("[!] Códigos de la IA que no están en la tabla:"), ", ".join(desconocidos))
 
-    # 1) Hoja de calificaciones de Aules rellena
+    # 1) Hoja de calificaciones de Moodle rellena
     no_encontrados = []
     if hoja:
         filas = hoja
@@ -270,11 +273,11 @@ def main():
         inom = 1 if inom is None else inom
         inota = columna(cab, ["calificacion", "qualificacio", "grade"],
                         evitar=["maxima", "maxim", "maximum", "cambiada", "canviada", "canviar",
-                                "changed", "modific"])
+                                "changed", "modific", "modified"])
         imax = columna(cab, ["maxima", "maxim", "maximum"])
         icom = columna(cab, ["comentario", "comentaris", "retroal", "retroac", "feedback"])
         if inota is None:
-            sys.exit("[X] La hoja de Aules no tiene columna de calificación. No se ha borrado nada.")
+            sys.exit(L("[X] La hoja de Moodle no tiene columna de calificación. No se ha borrado nada."))
         coma = any("," in f[imax] for f in filas[1:] if imax is not None and imax < len(f))
         # Cada fila se busca por su número de participante ("Participante 123456",
         # el mismo de la carpeta del ZIP) y, si no, por el nombre (si no está repetido)
@@ -311,48 +314,50 @@ def main():
             if icom is not None and com and icom < len(f):
                 f[icom] = com.replace("\n", "<br>")
         no_encontrados = [a for c, a in tabla.items() if c in notas and c not in encontrados]
-        salida = ruta_hoja.with_name(ruta_hoja.stem + "_RELLENA.csv")
-        # Con BOM, como la descarga Aules: así Excel muestra bien las tildes
+        salida = ruta_hoja.with_name(ruta_hoja.stem + L("_RELLENA.csv"))
+        # Con BOM, como la descarga Moodle: así Excel muestra bien las tildes
         escribir(salida, lambda f: csv.writer(f, quoting=csv.QUOTE_ALL).writerows(filas), "utf-8-sig")
-        print(f"Hoja de Aules rellena ({rellenas} notas): {salida}")
+        print(L("Hoja de Moodle rellena ({} notas): {}", rellenas, salida))
         if icom is None:
-            print("   (La hoja no tiene columna de comentarios: activa 'Comentarios de retroalimentación' en la tarea si los quieres.)")
+            print(L("   (La hoja no tiene columna de comentarios: activa 'Comentarios de "
+                    "retroalimentación' en la tarea si los quieres.)"))
         if no_encontrados:
-            print("   [!] No encontrados en la hoja de Aules:", ", ".join(no_encontrados))
+            print(L("   [!] No encontrados en la hoja de Moodle:"), ", ".join(no_encontrados))
         if por_encima:
-            print("   [!] Notas mayores que la calificación máxima de la tarea (¿la IA ha puntuado")
-            print("       sobre otra escala?): " + "; ".join(por_encima))
+            print(L("   [!] Notas mayores que la calificación máxima de la tarea (¿la IA ha puntuado"))
+            print(L("       sobre otra escala?): ") + "; ".join(por_encima))
 
-    # 2) Listado con nombres: solo si no hay hoja de Aules o si algo no ha
+    # 2) Listado con nombres: solo si no hay hoja de Moodle o si algo no ha
     #    podido ir a la hoja (para que no se pierda nada al borrar la tabla)
     legible = None
     if not hoja or sin_nota or no_encontrados:
-        legible = ruta_notas.parent / f"notas_con_nombres_{ruta_tabla.stem if ruta_tabla else 'envios_anonimos'}.csv"
+        legible = ruta_notas.parent / L(
+            "notas_con_nombres_{}.csv", ruta_tabla.stem if ruta_tabla else L("envios_anonimos"))
         def listado(f):
             w = csv.writer(f, delimiter=";")
-            w.writerow(["alumno", "codigo", "nota", "comentario"])
+            w.writerow(L("alumno;codigo;nota;comentario").split(";"))
             for cod, alumno in sorted(tabla.items(), key=lambda x: clave(x[1])):
-                nota, com = notas.get(cod, ("", "SIN NOTA DE LA IA: corrígelo a mano"))
+                nota, com = notas.get(cod, ("", L("SIN NOTA DE LA IA: corrígelo a mano")))
                 w.writerow([alumno, cod, nota, com])
         escribir(legible, listado, "utf-8-sig")
-        print(f"Listado con nombres: {legible}")
+        print(L("Listado con nombres: {}", legible))
     if sin_nota:
-        print(f"[!] {len(sin_nota)} alumno(s) sin nota de la IA: corrígelos a mano (están en {legible.name}).")
+        print(L("[!] {} alumno(s) sin nota de la IA: corrígelos a mano (están en {}).", len(sin_nota), legible.name))
 
-    print("\nRevisa las notas antes de subirlas: la calificación la decides tú.")
+    print(L("\nRevisa las notas antes de subirlas: la calificación la decides tú."))
 
     # 3) Borrado de la tabla de correspondencia
     if ruta_tabla is not None:
         if desconocidos:
-            print("\n[!] NO se ha borrado la tabla porque la IA devolvió códigos que no están en ella.")
-            print("    Comprueba que es la tarea correcta y vuelve a ejecutar Preparar notas.")
+            print(L("\n[!] NO se ha borrado la tabla porque la IA devolvió códigos que no están en ella."))
+            print(L("    Comprueba que es la tarea correcta y vuelve a ejecutar Preparar notas."))
         else:
             borrado_seguro(ruta_tabla)
-            print(f"\nTabla de correspondencia {ruta_tabla.name} BORRADA (sobrescrita y eliminada).")
-            print("Desde ahora, las entregas y notas que recibió la IA son ANÓNIMAS:")
-            print("ya no se pueden relacionar con ningún alumno, ni siquiera por ti.")
-    print("Cuando subas las notas, borra también el archivo _RELLENA.csv, el listado con nombres")
-    print("(si lo hay) y el ZIP de Aules de tu carpeta de descargas.")
+            print(L("\nTabla de correspondencia {} BORRADA (sobrescrita y eliminada).", ruta_tabla.name))
+            print(L("Desde ahora, las entregas y notas que recibió la IA son ANÓNIMAS:"))
+            print(L("ya no se pueden relacionar con ningún alumno, ni siquiera por ti."))
+    print(L("Cuando subas las notas, borra también el archivo _RELLENA.csv, el listado con nombres"))
+    print(L("(si lo hay) y el ZIP de Moodle de tu carpeta de descargas."))
 
 
 if __name__ == "__main__":

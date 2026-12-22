@@ -1,6 +1,6 @@
 # Anonimitzador d'Aules: guia per al professorat
 
-Versió 1.1 (en proves) · Desembre de 2026 · [Tornar al README](../README.md) · [Guía en castellano](guia-profesorado.md)
+Versió 1.2 (en proves) · Desembre de 2026 · [Tornar al README](../README.md) · [Guía en castellano](guia-profesorado.md)
 
 ## Per a què servix
 
@@ -12,7 +12,7 @@ Per què fa falta: amb el compte corporatiu `@edu.gva.es`, Copilot funciona sota
 
 Tot el procés es fa en el teu ordinador. Ni els lliuraments originals ni la llista d'alumnes n'ixen.
 
-Versió 1.1, en proves: utilitza-la sota la teua responsabilitat. Està pensada per a Aules i **no s'ha provat en altres plataformes Moodle**, així que no se sap com funcionarà fora de les de la GVA.
+Versió 1.2, en proves: utilitza-la sota la teua responsabilitat. La guia usa com a exemple Aules, el Moodle de la GVA, però servix per a Moodle en general. El format pot variar segons la versió i la configuració: **fes abans una prova amb una tasca d'assaig**.
 
 Els noms de les icones (*Anonimizar Aules*, *Preparar notas*) i els missatges del programa estan en castellà; en esta guia els escrivim tal com apareixen en pantalla.
 
@@ -20,7 +20,7 @@ Els noms de les icones (*Anonimizar Aules*, *Preparar notas*) i els missatges de
 
 - Un ordinador amb LliureX o amb **Windows 10 o 11**, millor el teu personal. Els equips gestionats per la Conselleria poden bloquejar la instal·lació.
 - **Connexió a internet**, només durant la instal·lació (es descarreguen uns 300 MB), i uns 700 MB lliures en el disc.
-- El ZIP del teu sistema, descarregat de la pàgina de Releases del repositori en GitHub: `anonimizador-aules-v1.1-windows.zip` o `anonimizador-aules-v1.1-linux.zip`.
+- El ZIP del teu sistema, descarregat de la pàgina de Releases del repositori en GitHub: `anonimizador-aules-v1.2-windows.zip` o `anonimizador-aules-v1.2-linux.zip`.
 - No necessites saber programar ni instal·lar res a mà: l'instal·lador ho fa tot.
 - Si no pots instal·lar res, usa la [versió web](#versió-web-sense-installar-res).
 
@@ -28,8 +28,8 @@ Els noms de les icones (*Anonimizar Aules*, *Preparar notas*) i els missatges de
 
 Tardes uns 10 minuts (es descarreguen uns 300 MB, sobretot per l'OCR) i no has d'escriure res. Si ja tenies una versió anterior, descomprimix la nova i executa'n l'instal·lador; abans, acaba amb Preparar notas les tasques que tingues a mitges (o copia la carpeta PRIVADO de la versió anterior dins de la nova), perquè les seues taules es queden en la carpeta antiga.
 
-1. **Descomprimix el ZIP.** Botó dret sobre *anonimizador-aules-v1.1-windows.zip* → *Extraer todo…* (*Extrau-ho tot…* si el teu Windows està en valencià) → tria *Documentos* → *Extraer*. No l'executes des de dins del ZIP sense descomprimir: no funcionarà.
-2. **Obri la carpeta** *anonimizador-aules-v1.1-windows* que s'ha creat.
+1. **Descomprimix el ZIP.** Botó dret sobre *anonimizador-aules-v1.2-windows.zip* → *Extraer todo…* (*Extrau-ho tot…* si el teu Windows està en valencià) → tria *Documentos* → *Extraer*. No l'executes des de dins del ZIP sense descomprimir: no funcionarà.
+2. **Obri la carpeta** *anonimizador-aules-v1.2-windows* que s'ha creat.
 3. **Doble clic en `instalar.bat`.**
 4. Si apareix l'avís **«Windows protegió su PC»** («Windows ha protegit l'ordinador»), prem *Más información* → *Ejecutar de todas formas* (*Més informació* → *Executa igualment*). Ix perquè el fitxer ve d'internet; és normal.
 5. S'obri una **finestra negra**. Espera sense tancar-la. Voràs tres passos:
@@ -45,7 +45,7 @@ Si en algun pas ix un missatge amb **\[X\]**, mira la secció *Problemes freqüe
 També funciona en LliureX i en altres distribucions basades en Ubuntu o Debian (l'instal·lador s'ha provat en Ubuntu 24.04, però encara no en un LliureX real). Només cal escriure una ordre en el terminal, una vegada.
 
 1. **Descomprimix el ZIP** en la teua carpeta personal, per exemple en *Documents*: clic dret → *Extrau* → *Extrau ací*.
-2. Entra en la carpeta *anonimizador-aules-v1.1-linux* amb Dolphin, fes clic dret en un buit i tria **Obri un terminal ací** (o una opció semblant). Si no apareix, prem **F4**.
+2. Entra en la carpeta *anonimizador-aules-v1.2-linux* amb Dolphin, fes clic dret en un buit i tria **Obri un terminal ací** (o una opció semblant). Si no apareix, prem **F4**.
 3. Escriu `bash instalar.sh` i prem Intro.
 4. Si et demana la contrasenya, és la del teu usuari de LliureX. En escriure-la no es veu res; és normal.
 5. Espera que pose **LISTO** i prem Intro.

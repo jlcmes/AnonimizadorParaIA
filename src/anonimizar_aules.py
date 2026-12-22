@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Anonimizador de entregas de Aules (Moodle) -> Markdown
+Anonimizador de entregas de Moodle -> Markdown
 =======================================================
 
 Seudonimiza durante la corrección y anonimiza al terminar: cuando
 preparar_notas devuelve los nombres a las notas, destruye la tabla y lo que
 recibió la IA queda anónimo.
 
-Coge el ZIP de "Descargar todas las entregas" de una tarea de Aules y genera,
+Coge el ZIP de "Descargar todas las entregas" de una tarea de Moodle y genera,
 para cada alumno, un archivo .md con todas sus entregas convertidas a texto y
 anonimizadas (nombres, apellidos, usuarios, emails, DNI/NIE y teléfonos).
 
@@ -47,15 +47,17 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-__version__ = "1.1"  # versión en pruebas
+from idioma import L, carpeta_privada, traducir_etiquetas
+
+__version__ = "1.2"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
-PRIVADO_DIR = SCRIPT_DIR / "PRIVADO"
+PRIVADO_DIR = carpeta_privada(SCRIPT_DIR)
 
 # "Nombre Apellidos_123456_assignsubmission_file_" (con o sin nombre de archivo detrás)
 RE_ENTREGA = re.compile(
     r"^(?P<nombre>.+?)_(?P<id>\d+)_assignsubmission_(?P<plugin>[a-z]+)_?(?P<resto>.*)$"
 )
-# Con "Envíos anónimos" activado, Aules pone "Participante 123456"
+# Con "Envíos anónimos" activado, Moodle pone "Participante 123456"
 # (con grupos, delante va el nombre del grupo: "SMR1A-Participante 123456")
 RE_PARTICIPANTE = re.compile(r"^(?:.*-)?(participante|participant)\s*(\d+)$", re.I)
 
@@ -260,7 +262,7 @@ class Anonimizador:
 
     @staticmethod
     def _ordenes(nombre, nombres, apellidos):
-        """Órdenes posibles del nombre: el normal y, por si Aules lo da como
+        """Órdenes posibles del nombre: el normal y, por si Moodle lo da como
         "Apellido1 Apellido2 Nombre", el inverso."""
         ordenes = [(nombres, apellidos)]
         t = tokens(nombre)
@@ -443,12 +445,11 @@ def ocr_imagen(datos: bytes) -> str:
         return ""
 
 
-def bloque_ocr(texto: str, titulo: str = "Imagen") -> str:
+def bloque_ocr(texto: str, titulo: str = L("Imagen")) -> str:
     if not texto:
-        return f"*[{titulo.lower()} sin texto]*"
+        return L("*[{} sin texto]*", titulo.lower())
     lineas = "\n".join("> " + l for l in texto.splitlines())
-    return (f"\n> **{titulo}** (texto obtenido por OCR, puede contener errores):\n>\n"
-            f"{OCR_INI}{lineas}{OCR_FIN}\n")
+    return (L("\n> **{}** (texto obtenido por OCR, puede contener errores):\n>\n{}{}{}\n", titulo, OCR_INI, lineas, OCR_FIN))
 
 
 # --------------------------------------------------------------------------
@@ -469,7 +470,7 @@ def sustituir_imagenes(md: str, base: Path = None):
         if f and f.is_file() and base.resolve() in f.parents:
             n[0] += 1
             return bloque_ocr(ocr_imagen(f.read_bytes()))
-        return "*[imagen omitida]*"
+        return L("*[imagen omitida]*")
     md = RE_IMG_MD.sub(rep, md)
     md = RE_IMG_HTML.sub(rep, md)
     return md, n[0]
@@ -489,7 +490,7 @@ def convertir_pdf(p: Path):
     import pymupdf
     with pymupdf.open(str(p)) as d:
         if d.needs_pass:
-            return "", "PDF protegido con contraseña: revísalo a mano"
+            return "", L("PDF protegido con contraseña: revísalo a mano")
         con_texto = [i for i, pg in enumerate(d) if len(pg.get_text().strip()) >= 20]
         n_paginas = len(d)
     # 1) Páginas con texto: Markdown con pymupdf4llm SIN su OCR propio
@@ -512,16 +513,16 @@ def convertir_pdf(p: Path):
     if not sin_texto:
         return md, None
     if not USAR_OCR:
-        return md, f"{len(sin_texto)} página(s) escaneada(s) sin leer (OCR desactivado)"
+        return md, L("{} página(s) escaneada(s) sin leer (OCR desactivado)", len(sin_texto))
     if motor_ocr() is None:
-        return md, f"{len(sin_texto)} página(s) escaneada(s): OCR no instalado, ejecuta de nuevo el instalador"
+        return md, L("{} página(s) escaneada(s): OCR no instalado, ejecuta de nuevo el instalador", len(sin_texto))
     partes = []
     with pymupdf.open(str(p)) as d:
         for i in sin_texto:
             png = d[i].get_pixmap(dpi=200).tobytes("png")
-            partes.append(bloque_ocr(ocr_imagen(png), f"Página {i + 1} escaneada"))
+            partes.append(bloque_ocr(ocr_imagen(png), L("Página {} escaneada", i + 1)))
     md = (md.strip() + "\n\n" if md.strip() else "") + "\n".join(partes)
-    return md, f"{len(sin_texto)} página(s) leída(s) con OCR: revisa que el texto sea correcto"
+    return md, L("{} página(s) leída(s) con OCR: revisa que el texto sea correcto", len(sin_texto))
 
 
 def convertir_pptx(p: Path):
@@ -538,7 +539,7 @@ def convertir_pptx(p: Path):
     prs = Presentation(str(p))
     salida, n_img = [], 0
     for num, slide in enumerate(prs.slides, 1):
-        salida.append(f"### Diapositiva {num}\n")
+        salida.append(L("### Diapositiva {}\n", num))
         for sh in formas(slide.shapes):
             if getattr(sh, "has_text_frame", False) and sh.has_text_frame:
                 txt = "\n".join(par.text for par in sh.text_frame.paragraphs if par.text.strip())
@@ -556,13 +557,13 @@ def convertir_pptx(p: Path):
                 n_img += 1
                 try:
                     salida.append(bloque_ocr(ocr_imagen(sh.image.blob)) if USAR_OCR
-                                  else "*[imagen omitida]*")
+                                  else L("*[imagen omitida]*"))
                 except Exception:  # noqa: BLE001
-                    salida.append("*[imagen omitida]*")
+                    salida.append(L("*[imagen omitida]*"))
         if slide.has_notes_slide:
             notas = slide.notes_slide.notes_text_frame.text.strip()
             if notas:
-                salida.append(f"*Notas del orador:* {notas}\n")
+                salida.append(L("*Notas del orador:* {}\n", notas))
     return "\n".join(salida), None
 
 
@@ -584,7 +585,7 @@ def convertir_xlsx(p: Path, max_filas: int = 200, max_cols: int = 30):
 
     for ws in wb_val.worksheets:
         wf = wb_for[ws.title]
-        salida.append(f"### Hoja: {ws.title}\n")
+        salida.append(L("### Hoja: {}\n", ws.title))
         filas = min(ws.max_row or 0, max_filas)
         cols = min(ws.max_column or 0, max_cols)
         recortado |= (ws.max_row or 0) > max_filas or (ws.max_column or 0) > max_cols
@@ -598,10 +599,10 @@ def convertir_xlsx(p: Path, max_filas: int = 200, max_cols: int = 30):
         while datos and not any(datos[-1]):
             datos.pop()
         if not datos:
-            salida.append("*(hoja vacía)*\n")
+            salida.append(L("*(hoja vacía)*\n"))
             continue
         cab = [get_column_letter(c) for c in range(1, cols + 1)]
-        salida.append("| fila | " + " | ".join(cab) + " |")
+        salida.append(L("| fila | ") + " | ".join(cab) + " |")
         salida.append("|---|" + "---|" * cols)
         for r, fila in enumerate(datos, 1):
             salida.append(f"| {r} | " + " | ".join(fila) + " |")
@@ -609,10 +610,10 @@ def convertir_xlsx(p: Path, max_filas: int = 200, max_cols: int = 30):
                         min_row=1, max_row=filas, max_col=cols)
                     for c in fila if isinstance(c.value, str) and c.value.startswith("=")]
         if formulas:
-            salida.append("\n**Fórmulas** (Excel las guarda con nombres en inglés: SUM = SUMA):\n")
+            salida.append(L("\n**Fórmulas** (Excel las guarda con nombres en inglés: SUM = SUMA):\n"))
             salida += formulas
         salida.append("")
-    aviso = (f"hoja muy grande: solo se incluyen {max_filas} filas y {max_cols} columnas"
+    aviso = (L("hoja muy grande: solo se incluyen {} filas y {} columnas", max_filas, max_cols)
              if recortado else None)
     return "\n".join(salida), aviso
 
@@ -654,7 +655,7 @@ def convertir_ods(p: Path, max_filas: int = 200, max_cols: int = 30):
         raiz = ET.fromstring(z.read("content.xml"))
     salida, recortado = [], False
     for hoja in raiz.iter(T + "table"):
-        salida.append(f"### Hoja: {hoja.get(T + 'name', 'sin nombre')}\n")
+        salida.append(L("### Hoja: {}\n", hoja.get(T + 'name', L("sin nombre"))))
         datos, formulas, r = [], [], 0
         for fila in hoja.iter(T + "table-row"):
             rep_f = int(fila.get(T + "number-rows-repeated", "1"))
@@ -684,12 +685,12 @@ def convertir_ods(p: Path, max_filas: int = 200, max_cols: int = 30):
         while datos and not any(datos[-1]):
             datos.pop()
         if not datos:
-            salida.append("*(hoja vacía)*\n")
+            salida.append(L("*(hoja vacía)*\n"))
             continue
         cols = max(len(f) for f in datos)
         while cols and not any(len(f) >= cols and f[cols - 1] for f in datos):
             cols -= 1
-        salida.append("| fila | " + " | ".join(letra(c) for c in range(1, cols + 1)) + " |")
+        salida.append(L("| fila | ") + " | ".join(letra(c) for c in range(1, cols + 1)) + " |")
         salida.append("|---|" + "---|" * cols)
         for i, f in enumerate(datos, 1):
             f = (f + [""] * cols)[:cols]
@@ -698,13 +699,13 @@ def convertir_ods(p: Path, max_filas: int = 200, max_cols: int = 30):
             salida.append("\n**Fórmulas:**\n")
             salida += formulas
         salida.append("")
-    aviso = (f"hoja muy grande: solo se incluyen {max_filas} filas y {max_cols} columnas"
+    aviso = (L("hoja muy grande: solo se incluyen {} filas y {} columnas", max_filas, max_cols)
              if recortado else None)
     return "\n".join(salida), aviso
 
 
 # Límites contra "bombas" de compresión (ZIP pequeños que ocupan gigas al abrirlos)
-MAX_ZIP_AULES = 8 * 1024 ** 3        # todo el ZIP de Aules descomprimido
+MAX_ZIP_AULES = 8 * 1024 ** 3        # todo el ZIP de Moodle descomprimido
 MAX_COMPRIMIDO = 1024 ** 3           # un comprimido dentro de una entrega
 MAX_ENTRADAS = 20000
 
@@ -786,7 +787,7 @@ def convertir(p: Path, tmp: Path, profundidad: int = 0):
             finally:
                 os.chdir(anterior)
             md, _ = sustituir_imagenes(md, media)
-            return md, (None if md.strip() else "documento vacío")
+            return md, (None if md.strip() else L("documento vacío"))
         if ext == ".pdf":
             return convertir_pdf(p)
         if ext == ".pptx":
@@ -796,28 +797,28 @@ def convertir(p: Path, tmp: Path, profundidad: int = 0):
         if ext == ".ods":
             return convertir_ods(p)
         if ext in (".doc", ".ppt", ".xls", ".pps", ".mdb"):
-            return "", (f"formato antiguo de Office ({ext}) no admitido: pide al alumno "
-                        "que lo guarde como .docx/.pptx/.xlsx, o revísalo a mano")
+            return "", (L("formato antiguo de Office ({}) no admitido: pide al alumno que lo guarde como "
+                          ".docx/.pptx/.xlsx, o revísalo a mano", ext))
         if ext in TEXTO:
             contenido = leer_texto(p)
             valla = "````" if "```" in contenido else "```"
             return f"{valla}{TEXTO[ext]}\n{contenido.rstrip()}\n{valla}\n", None
         if ext in IMAGENES:
             if not USAR_OCR:
-                return "*[imagen omitida]*\n", "imagen omitida (OCR desactivado)"
+                return L("*[imagen omitida]*\n"), L("imagen omitida (OCR desactivado)")
             if motor_ocr() is None:
-                return "*[imagen omitida]*\n", "imagen no leída: OCR no instalado"
+                return L("*[imagen omitida]*\n"), L("imagen no leída: OCR no instalado")
             if ext == ".svg":
-                return "*[imagen SVG omitida]*\n", "imagen SVG no leída"
-            return bloque_ocr(ocr_imagen(p.read_bytes())), "imagen leída con OCR: revisa el texto"
+                return L("*[imagen SVG omitida]*\n"), L("imagen SVG no leída")
+            return bloque_ocr(ocr_imagen(p.read_bytes())), L("imagen leída con OCR: revisa el texto")
         if ext in COMPRIMIDOS and profundidad == 0:
             destino = Path(tempfile.mkdtemp(dir=tmp))
             estado = extraer_comprimido(p, destino)
             if estado == "sin_herramienta":
-                return "", (f"{ext} no abierto: falta un descompresor (en LliureX ejecuta de "
-                            "nuevo instalar.sh; en Windows instala 7-Zip)")
+                return "", (L("{} no abierto: falta un descompresor (en LliureX ejecuta de nuevo instalar.sh; "
+                              "en Windows instala 7-Zip)", ext))
             if estado == "fallo":
-                return "", f"{ext} dañado, con contraseña o sospechoso: revísalo a mano"
+                return "", L("{} dañado, con contraseña o sospechoso: revísalo a mano", ext)
             partes, avisos = [], []
             # Nunca se siguen enlaces simbólicos (un comprimido podría apuntar a
             # archivos del sistema)
@@ -832,10 +833,10 @@ def convertir(p: Path, tmp: Path, profundidad: int = 0):
                 if av:
                     avisos.append(f"{FN_INI}{f.name}{FN_FIN}: {av}")
             return "\n".join(partes), ("; ".join(avisos) or None)
-        return "", f"formato {ext or 'sin extensión'} no convertido: revísalo a mano"
+        return "", L("formato {} no convertido: revísalo a mano", ext or L("sin extensión"))
     except Exception as e:  # noqa: BLE001
         # el mensaje puede llevar rutas con nombres: se anonimiza como un nombre de archivo
-        return "", f"error al convertir ({FN_INI}{type(e).__name__}: {e}{FN_FIN})"
+        return "", L("error al convertir ({}{}: {}{})", FN_INI, type(e).__name__, e, FN_FIN)
 
 
 # --------------------------------------------------------------------------
@@ -843,7 +844,7 @@ def convertir(p: Path, tmp: Path, profundidad: int = 0):
 # --------------------------------------------------------------------------
 def codigos_aleatorios(n: int):
     if n > 900:
-        sys.exit("Demasiados alumnos en una sola tarea (máximo 900).")
+        sys.exit(L("Demasiados alumnos en una sola tarea (máximo 900)."))
     return [f"A{x}" for x in random.SystemRandom().sample(range(100, 1000), n)]
 
 
@@ -887,7 +888,7 @@ def preguntar_si_por_defecto(texto: str) -> bool:
     if not sys.stdin or not sys.stdin.isatty():
         return True
     try:
-        return input(texto + " (S/n): ").strip().lower() not in ("n", "no")
+        return input(texto + L(" (S/n): ")).strip().lower() not in ("n", "no")
     except EOFError:
         return True
 
@@ -896,7 +897,7 @@ def preguntar_si(texto: str) -> bool:
     if not sys.stdin or not sys.stdin.isatty():
         return False
     try:
-        return input(texto + " (s/N): ").strip().lower() in ("s", "si", "sí", "y")
+        return input(texto + L(" (s/N): ")).strip().lower() in ("s", "si", "sí", "y", "yes")
     except EOFError:
         return False
 
@@ -909,10 +910,10 @@ def revisar_tablas_antiguas(dias: int, excepto: Path):
               if t.resolve() != excepto.resolve() and t.stat().st_mtime < limite]
     if not viejas:
         return
-    print(f"\nBorrando {len(viejas)} tabla(s) de correspondencia con más de {dias} días:")
+    print(L("\nBorrando {} tabla(s) de correspondencia con más de {} días:", len(viejas), dias))
     for t in viejas:
         borrado_seguro(t)
-        print("   -", t.name, "(borrada)")
+        print("   -", t.name, L("(borrada)"))
 
 
 # --------------------------------------------------------------------------
@@ -934,11 +935,11 @@ def nombre_zip(info: zipfile.ZipInfo) -> str:
 
 
 def extraer_zip_seguro(origen: Path, base: Path):
-    """Extrae el ZIP de Aules corrigiendo nombres y sin salir de 'base'."""
+    """Extrae el ZIP de Moodle corrigiendo nombres y sin salir de 'base'."""
     base.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(origen) as z:
         if not zip_razonable(z, MAX_ZIP_AULES):
-            sys.exit("[X] El ZIP es demasiado grande al descomprimirlo (o está manipulado).")
+            sys.exit(L("[X] El ZIP es demasiado grande al descomprimirlo (o está manipulado)."))
         for info in z.infolist():
             partes = [x for x in Path(nombre_zip(info).replace("\\", "/")).parts
                       if x not in ("..", ".", "/", "") and not x.endswith(":")]
@@ -982,58 +983,58 @@ def abrir_carpeta(carpeta: Path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Anonimiza entregas de Aules y las pasa a Markdown.")
-    ap.add_argument("origen", help="ZIP descargado de Aules (o carpeta ya descomprimida)")
-    ap.add_argument("-o", "--salida", help="Carpeta de salida (por defecto, junto al ZIP)")
+    ap = argparse.ArgumentParser(description=L("Anonimiza entregas de Moodle y las pasa a Markdown."))
+    ap.add_argument("origen", help=L("ZIP descargado de Moodle (o carpeta ya descomprimida)"))
+    ap.add_argument("-o", "--salida", help=L("Carpeta de salida (por defecto, junto al ZIP)"))
     ap.add_argument("--dias", type=int, default=30,
-                    help="Borra las tablas privadas con más de N días (por defecto 30; 0 = no borrar)")
+                    help=L("Borra las tablas privadas con más de N días (por defecto 30; 0 = no borrar)"))
     ap.add_argument("--sin-ocr", action="store_true",
-                    help="No leer imágenes ni PDF escaneados (más rápido; las imágenes se omiten)")
+                    help=L("No leer imágenes ni PDF escaneados (más rápido; las imágenes se omiten)"))
     ap.add_argument("--con-ocr", action="store_true",
-                    help="Leer imágenes y PDF escaneados sin preguntar")
+                    help=L("Leer imágenes y PDF escaneados sin preguntar"))
     ap.add_argument("--nia", action="store_true",
-                    help="Borra también cualquier número de 8 cifras (NIA)")
+                    help=L("Borra también cualquier número de 8 cifras (NIA)"))
+    ap.add_argument("--lang", "--idioma", choices=["es", "en"],   # lo lee idioma.py al arrancar
+                    help=L("Idioma del programa: es o en (por defecto, el del ordenador)"))
     args = ap.parse_args()
 
-    print(f"Anonimizador de Aules v{__version__} (en pruebas)")
+    print(L("Anonimizador para Moodle v{} (en pruebas)", __version__))
     global USAR_OCR
     if args.sin_ocr or args.con_ocr:
         USAR_OCR = not args.sin_ocr
     else:
         # Lo elige el profesor: el OCR es lo más lento del proceso
-        print("\n¿Anonimizar también las IMÁGENES y los PDF escaneados? Es más lento (OCR).")
-        print("Si respondes que no, las imágenes no se envían a la IA: se omiten.")
-        USAR_OCR = preguntar_si_por_defecto("¿Leer las imágenes?")
-        print("-> Imágenes: se leen con OCR." if USAR_OCR else "-> Imágenes: se omiten (más rápido).")
+        print(L("\n¿Anonimizar también las IMÁGENES y los PDF escaneados? Es más lento (OCR)."))
+        print(L("Si respondes que no, las imágenes no se envían a la IA: se omiten."))
+        USAR_OCR = preguntar_si_por_defecto(L("¿Leer las imágenes?"))
+        print(L("-> Imágenes: se leen con OCR.") if USAR_OCR else L("-> Imágenes: se omiten (más rápido)."))
     origen = Path(args.origen).expanduser().resolve()
     if not origen.exists():
-        sys.exit(f"No encuentro: {origen}")
-    salida = Path(args.salida) if args.salida else origen.parent / f"{origen.stem}_anonimizado"
+        sys.exit(L("No encuentro: {}", origen))
+    salida = Path(args.salida) if args.salida else origen.parent / (origen.stem + L("_anonimizado"))
     ruta_tabla = PRIVADO_DIR / f"{origen.stem}.csv"
 
     if salida.exists() and (not salida.is_dir() or (any(salida.iterdir()) and not
-                                                     (salida / "00_todas_las_entregas.md").exists())):
-        sys.exit(f"[X] La carpeta de salida {salida} ya existe y no es de una anonimización anterior: "
-                 "elige otra.")
+                                                     (salida / L("00_todas_las_entregas.md")).exists())):
+        sys.exit(L("[X] La carpeta de salida {} ya existe y no es de una anonimización anterior: elige otra.", salida))
 
     tmp = Path(tempfile.mkdtemp(prefix="aules_"))
     try:
         try:
             archivos = recoger_archivos(origen, tmp)
         except Exception as e:  # noqa: BLE001  (dañado, con contraseña, método no admitido...)
-            sys.exit(f"[X] No puedo abrir {origen.name} como ZIP ({type(e).__name__}). "
-                     "Descarga otra vez las entregas desde Aules.")
+            sys.exit(L("[X] No puedo abrir {} como ZIP ({}). Descarga otra vez las entregas desde Moodle.", origen.name, type(e).__name__))
 
         # Agrupar por alumno
         entregas = {}        # clave_alumno o código -> lista de (nombre_archivo, ruta)
-        alumnos_tarea = {}   # clave_alumno -> nombre tal como sale en Aules
+        alumnos_tarea = {}   # clave_alumno -> nombre tal como sale en Moodle
         # La clave es el número de participante de la carpeta (el mismo que la
-        # columna "Identificador" de la hoja de Aules): así dos alumnos que se
+        # columna "Identificador" de la hoja de Moodle): así dos alumnos que se
         # llamen igual no se mezclan.
         for raiz, dentro, ruta in archivos:
             m = RE_ENTREGA.match(raiz)
             if not m:
-                k = "SIN_ALUMNO"
+                k = L("SIN_ALUMNO")
                 nombre_arch = raiz if dentro is None else str(Path(raiz) / dentro)
             else:
                 nombre = m.group("nombre").strip()
@@ -1045,7 +1046,7 @@ def main():
                     alumnos_tarea[k] = nombre
                 nombre_arch = m.group("resto") if dentro is None else str(dentro)
                 if m.group("plugin") == "onlinetext" and nombre_arch.lower().endswith("onlinetext.html"):
-                    nombre_arch = "texto_en_linea.html"
+                    nombre_arch = L("texto_en_linea.html")
             entregas.setdefault(k, []).append((nombre_arch or ruta.name, ruta))
 
         # Códigos aleatorios nuevos para esta tarea
@@ -1054,10 +1055,10 @@ def main():
         entregas = {codigo_de.get(k, k): v for k, v in entregas.items()}
         alumnos = {codigo_de[k]: alumnos_tarea[k] for k in claves}
         if ruta_tabla.exists():
-            print("\n[!] Esta tarea ya se había anonimizado. Si continúas, los alumnos reciben códigos")
-            print("    NUEVOS y las notas que te dé la IA con los códigos anteriores ya no servirán.")
-            if sys.stdin and sys.stdin.isatty() and not preguntar_si("¿Anonimizarla de nuevo?"):
-                sys.exit("No se ha cambiado nada.")
+            print(L("\n[!] Esta tarea ya se había anonimizado. Si continúas, los alumnos reciben códigos"))
+            print(L("    NUEVOS y las notas que te dé la IA con los códigos anteriores ya no servirán."))
+            if sys.stdin and sys.stdin.isatty() and not preguntar_si(L("¿Anonimizarla de nuevo?")):
+                sys.exit(L("No se ha cambiado nada."))
         if alumnos:
             guardar_tabla(ruta_tabla, [(codigo_de[k], alumnos_tarea[k], k[1:]) for k in claves])
 
@@ -1069,11 +1070,11 @@ def main():
 
         todos, avisos_tot, n_arch = [], [], 0
         for codigo in sorted(entregas):
-            bloques = [f"# Entrega {codigo}\n"]
+            bloques = [L("# Entrega {}\n", codigo)]
             for i, (nombre_arch, ruta) in enumerate(sorted(entregas[codigo]), 1):
                 md, aviso = convertir(ruta, tmp)
                 titulo = anon.nombre_archivo(nombre_arch)
-                bloques.append(f"\n## Archivo {i}: {titulo}\n")
+                bloques.append(L("\n## Archivo {}: {}\n", i, titulo))
                 if aviso:
                     bloques.append(f"\n> ⚠️ {aviso}\n")
                     avisos_tot.append(f"  {codigo} · {nombre_arch}: "
@@ -1081,32 +1082,33 @@ def main():
                 bloques.append("\n" + md.strip() + "\n")
                 n_arch += 1
             texto, n = anon("".join(bloques))
+            texto = traducir_etiquetas(texto)
             (salida / f"{codigo}.md").write_text(texto, encoding="utf-8")
             todos.append(texto)
-            print(f"  {codigo}: {len(entregas[codigo])} archivo(s), {n} dato(s) anonimizado(s)")
+            print(L("  {}: {} archivo(s), {} dato(s) anonimizado(s)", codigo, len(entregas[codigo]), n))
 
-        (salida / "00_todas_las_entregas.md").write_text(
+        (salida / L("00_todas_las_entregas.md")).write_text(
             "\n\n---\n\n".join(todos), encoding="utf-8")
 
-        print(f"\nListo: {len(entregas)} entregas, {n_arch} archivos.")
-        print(f"Archivos para subir a la IA: {salida}")
+        print(L("\nListo: {} entregas, {} archivos.", len(entregas), n_arch))
+        print(L("Archivos para subir a la IA: {}", salida))
         if alumnos:
-            print(f"Tabla privada código-alumno (NO la subas): {ruta_tabla}")
+            print(L("Tabla privada código-alumno (NO la subas): {}", ruta_tabla))
         if avisos_tot:
-            print("\nRevisa a mano:")
+            print(L("\nRevisa a mano:"))
             print("\n".join(avisos_tot))
-        if set(entregas) <= {"SIN_ALUMNO"}:
-            print("\n[!] Este ZIP no parece una descarga de Aules (no hay carpetas de alumnos).")
-            print("    Descárgalo otra vez con 'Descargar todas las entregas', sin descomprimirlo.")
-        print("\nConsejo: abre 00_todas_las_entregas.md y échale un vistazo rápido antes de subirlo.")
+        if set(entregas) <= {L("SIN_ALUMNO")}:
+            print(L("\n[!] Este ZIP no parece una descarga de Moodle (no hay carpetas de alumnos)."))
+            print(L("    Descárgalo otra vez con 'Descargar todas las entregas', sin descomprimirlo."))
+        print(L("\nConsejo: abre 00_todas_las_entregas.md y échale un vistazo rápido antes de subirlo."))
         abrir_carpeta(salida)
         revisar_tablas_antiguas(args.dias, ruta_tabla)
         if origen.is_file() and origen.suffix.lower() == ".zip":
-            print("\nEl ZIP original de Aules contiene los nombres y ya no hace falta")
-            print("(las entregas siguen en Aules).")
-            if preguntar_si(f"¿Borrar {origen.name}?"):
+            print(L("\nEl ZIP original de Moodle contiene los nombres y ya no hace falta"))
+            print(L("(las entregas siguen en Moodle)."))
+            if preguntar_si(L("¿Borrar {}?", origen.name)):
                 origen.unlink(missing_ok=True)
-                print("ZIP original borrado.")
+                print(L("ZIP original borrado."))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

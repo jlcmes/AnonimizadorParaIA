@@ -1,6 +1,6 @@
 # Anonimizador de Aules: guía para el profesorado
 
-Versión 1.1 (en pruebas) · Diciembre de 2026 · [Volver al README](../README.md) · [Guia en valencià](guia-professorat.md)
+Versión 1.2 (en pruebas) · Diciembre de 2026 · [Volver al README](../README.md) · [Guia en valencià](guia-professorat.md)
 
 ## Para qué sirve
 
@@ -12,13 +12,13 @@ Por qué hace falta: con la cuenta corporativa `@edu.gva.es`, Copilot funciona b
 
 Todo el proceso se hace en tu ordenador. Ni las entregas originales ni la lista de alumnos salen de él.
 
-Versión 1.1, en pruebas: úsala bajo tu responsabilidad. Está pensada para Aules y **no se ha probado en otras plataformas Moodle**, así que no se sabe cómo funcionará fuera de las de la GVA.
+Versión 1.2, en pruebas: úsala bajo tu responsabilidad. La guía usa como ejemplo Aules, el Moodle de la GVA, pero sirve para Moodle en general. El formato puede variar según la versión y la configuración: **haz antes una prueba con una tarea de ensayo**.
 
 ## Qué necesitas
 
 - Un ordenador con LliureX o con **Windows 10 u 11**, mejor el tuyo personal. Los equipos gestionados por la Conselleria pueden bloquear la instalación.
 - **Conexión a internet**, solo durante la instalación (se descargan unos 300 MB), y unos 700 MB libres en el disco.
-- El ZIP de tu sistema, descargado de la página de Releases del repositorio en GitHub: `anonimizador-aules-v1.1-windows.zip` o `anonimizador-aules-v1.1-linux.zip`.
+- El ZIP de tu sistema, descargado de la página de Releases del repositorio en GitHub: `anonimizador-aules-v1.2-windows.zip` o `anonimizador-aules-v1.2-linux.zip`.
 - No necesitas saber programar ni instalar nada a mano: el instalador lo hace todo.
 - Si no puedes instalar nada, usa la [versión web](#versión-web-sin-instalar-nada).
 
@@ -26,8 +26,8 @@ Versión 1.1, en pruebas: úsala bajo tu responsabilidad. Está pensada para Aul
 
 Tardas unos 10 minutos (se descargan unos 300 MB, sobre todo por el OCR) y no tienes que escribir nada. Si ya tenías una versión anterior, descomprime la nueva y ejecuta su instalador; antes, termina con Preparar notas las tareas que tengas a medias (o copia la carpeta PRIVADO de la versión anterior dentro de la nueva), porque sus tablas se quedan en la carpeta antigua.
 
-1. **Descomprime el ZIP.** Botón derecho sobre *anonimizador-aules-v1.1-windows.zip* → *Extraer todo…* → elige *Documentos* → *Extraer*. No lo ejecutes desde dentro del ZIP sin descomprimir: no funcionará.
-2. **Abre la carpeta** *anonimizador-aules-v1.1-windows* que se ha creado.
+1. **Descomprime el ZIP.** Botón derecho sobre *anonimizador-aules-v1.2-windows.zip* → *Extraer todo…* → elige *Documentos* → *Extraer*. No lo ejecutes desde dentro del ZIP sin descomprimir: no funcionará.
+2. **Abre la carpeta** *anonimizador-aules-v1.2-windows* que se ha creado.
 3. **Doble clic en `instalar.bat`.**
 4. Si aparece **"Windows protegió su PC"**, pulsa *Más información* → *Ejecutar de todas formas*. Sale porque el archivo viene de internet; es normal.
 5. Se abre una **ventana negra**. Espera sin cerrarla. Verás tres pasos:
@@ -43,7 +43,7 @@ Si en algún paso sale un mensaje con **\[X\]**, mira la sección *Problemas fre
 También funciona en LliureX y en otras distribuciones basadas en Ubuntu o Debian (el instalador se ha probado en Ubuntu 24.04, pero todavía no en un LliureX real). Solo hay que escribir una orden en la terminal, una vez.
 
 1. **Descomprime el ZIP** en tu carpeta personal, por ejemplo en *Documents*: clic derecho → *Extraer* → *Extraer aquí*.
-2. Entra en la carpeta *anonimizador-aules-v1.1-linux* con Dolphin, haz clic derecho en un hueco y elige **Abrir terminal aquí** (o una opción parecida). Si no aparece, pulsa **F4**.
+2. Entra en la carpeta *anonimizador-aules-v1.2-linux* con Dolphin, haz clic derecho en un hueco y elige **Abrir terminal aquí** (o una opción parecida). Si no aparece, pulsa **F4**.
 3. Escribe `bash instalar.sh` y pulsa Intro.
 4. Si te pide la contraseña, es la de tu usuario de LliureX. Al escribirla no se ve nada; es normal.
 5. Espera a que ponga **LISTO** y pulsa Intro.

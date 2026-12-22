@@ -1,8 +1,12 @@
 # Datos personales: NUNCA al repositorio
 PRIVADO/
+PRIVATE/
 *_anonimizado/
+*_anonymized/
 notas_con_nombres_*.csv
 *_RELLENA.csv
+grades_with_names_*.csv
+*_FILLED.csv
 Calificaciones-*.csv
 *.zip
 

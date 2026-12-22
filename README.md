@@ -1,32 +1,141 @@
-# Anonimizador de Aules
+# Moodle Anonymizer · Anonimizador para Moodle
 
-![Versión](https://img.shields.io/badge/versión-1.1-orange)
-![Estado](https://img.shields.io/badge/estado-en%20pruebas-red)
-![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
-![Plataforma](https://img.shields.io/badge/plataforma-Windows%20%7C%20LliureX%2FLinux-lightgrey)
+![Version](https://img.shields.io/badge/version-1.2-orange)
+![Status](https://img.shields.io/badge/status-beta-red)
+![License](https://img.shields.io/badge/license-MIT-blue)
+![Platform](https://img.shields.io/badge/platform-Web%20%7C%20Windows%20%7C%20Linux-lightgrey)
 
-Herramienta para el profesorado que **anonimiza las entregas de Aules** (el Moodle de la Conselleria d'Educació de la Comunitat Valenciana) antes de subirlas a una IA para que ayude a corregir, y que **devuelve después los nombres a las notas** para subirlas a Aules.
+**[English](#english) · [Castellano](#castellano) · [Valencià](#valencià)**
+
+---
+
+## English
+
+A tool for teachers that **anonymizes the submissions of a Moodle assignment** before you upload them to an AI for help with grading, and then **puts the names back on the grades** so you can upload them to Moodle.
+
+**It pseudonymizes while you grade and anonymizes when you finish.** While you are grading, each student has a random code, and only you, on your own computer, keep the table that says who is who. When you put the names back on the grades, the program destroys that table. From then on, the submissions and grades the AI received are **anonymous**: nobody, not even you, can link them to a student.
+
+Everything happens **on the teacher's computer**. Neither the original submissions nor the class list ever leave it.
+
+> [!WARNING]
+> **Version 1.2, beta.** It has not been tested enough in real settings. Use it at your own risk, always check the result before uploading it to any service, and read the [disclaimer](#disclaimer).
+>
+> It works with the submissions ZIP and the grading worksheet that Moodle downloads. It was created for Aules, the Moodle used by schools in the Valencian Community (Spain). Moodle sites can differ in version, settings and language, so **try it first with a practice assignment**.
+
+### Web version (nothing to install)
+
+**https://jlcmes.github.io/AnonimizadorParaIA/**
+
+It runs entirely in your browser, in English, Spanish or Valencian: the language is chosen from your browser's main language, and you can change it with the buttons at the top. The page can only load its own files from its own site and is not allowed to send anything anywhere else (*Content-Security-Policy* with `connect-src 'self'` and `form-action 'none'`).
+
+The matching table is kept only in that browser. Anonymize and prepare the grades on the same computer and in the same browser, or use **Save a copy** and **Load a copy** to move it to another one. **Do not use a private or incognito window**, and do not clear your browsing data between the two steps: the table would be lost. The first time you use OCR, the page loads about 7 MB.
+
+### How to use it
+
+1. **Moodle:** in the assignment, choose *Download all submissions*. Do not unpack the ZIP.
+2. Drop the ZIP on **1 · Anonymize the submissions**. Untick the images box if you do not need OCR: it is much faster.
+3. **Check the text**, download `00_all_submissions.md`, and upload it to the AI with the assignment instructions and the rubric. Ask for the grades in this format:
+   ```
+   Give me a grades.csv file with columns separated by semicolons:
+   code;grade;comment
+   (grade out of 10; comments without line breaks or semicolons; one row per code)
+   ```
+   The program does not change the scale: if the maximum grade in Moodle is not 10, ask for grades out of that maximum.
+4. **Moodle:** in the assignment, choose *Download grading worksheet*. First turn on *Offline grading worksheet* and *Feedback comments* in the assignment settings.
+5. Drop `grades.csv` and the worksheet **together** on **2 · Prepare grades**. You get the worksheet filled in (`…_FILLED.csv`), and the matching table is deleted.
+6. Check the grades and upload the file with *Upload grading worksheet*.
+7. Delete the `_FILLED.csv` file, the list with names (if one was created) and the Moodle ZIP.
+
+> [!IMPORTANT]
+> Do not anonymize the same assignment again while you wait for the AI's grades: new codes would be created and the AI's codes would no longer work.
+
+The illustrated tutorial is available in [Spanish](TUTORIAL.md) and [Valencian](TUTORIAL_va.md) for now.
+
+### What it does
+
+- Converts each submission to Markdown: Word, LibreOffice, HTML, PDF, PowerPoint (with speaker notes), Excel and Calc (values and formulas), code and plain text, images, and `.zip`, `.rar` and `.7z` files inside the submission. The desktop version also reads `.rtf`.
+- **Reads images and scanned pages with OCR, locally.** Images are never sent: only their text, anonymized. In OCR text, names are also matched approximately, because OCR gets some letters wrong.
+- Replaces with a **random code, new for each assignment** (A473, A118…): students' first and last names, with or without accents; username-like forms such as `jperez` or `juan.perez`; and a classmate's name when it appears in another submission.
+- Replaces email addresses, Spanish ID numbers and Spanish phone numbers with `[EMAIL]`, `[ID NUMBER]` and `[PHONE]`.
+- Fills in the Moodle grading worksheet and then destroys the matching table. It keeps the table only if the AI returned codes that are not in it, a sign that the wrong assignment was chosen.
+- Automatically deletes tables older than 30 days.
+
+### Desktop version
+
+For Windows 10/11 and Linux, from [Releases](../../releases/latest). The program itself speaks English or Spanish, depending on your computer's language (or `--lang en`). The installers and desktop icons are still in Spanish: *Anonimizar Aules* means "anonymize" and *Preparar notas* means "prepare grades".
+
+```bash
+# from the unpacked folder (Windows: py instead of .venv/bin/python)
+.venv/bin/python anonimizar_aules.py "Assignment 3-12345.zip" --lang en [--con-ocr | --sin-ocr] [--nia] [--dias 30] [-o folder]
+.venv/bin/python preparar_notas.py grades.csv "Grades-Assignment 3-12345.csv" --lang en
+```
+
+`--con-ocr` / `--sin-ocr`: read images, or skip them. `--nia`: also remove 8-digit numbers. `--dias`: delete tables older than that many days (0 = never).
+
+### Known limitations
+
+- **It is not infallible.** It does not detect the names of people who did not submit the assignment (relatives, students from other groups) or personal data written in unexpected ways. **Always check the file before uploading it.**
+- **ID and phone numbers are recognized in Spanish formats only.** Check any others by hand.
+- To separate first and last names it assumes "First Last1 Last2" or "Last, First". The particles it ignores (*de*, *van*, *von*…) are mostly Spanish and European.
+- **OCR** reads printed text and screenshots well, but handwriting very badly. The web version's OCR is set up for Spanish and Catalan/Valencian; it also reads English, with more mistakes.
+- A diagram without text inside a document cannot be graded this way.
+- Old Office formats (`.doc`, `.ppt`, `.xls`) are not accepted. Spreadsheets are limited to 200 rows and 30 columns per sheet, without charts.
+
+### Data protection
+
+| Stage | Status of the data the AI has | Why |
+| --- | --- | --- |
+| While grading | **Pseudonymized** | The code-student table exists, though only on the teacher's computer (GDPR, Art. 4(5) and Recital 26) |
+| When finished (*Prepare grades*) | **Anonymous** | The table is destroyed. The codes were random and different for each assignment, so they can no longer be linked to any student. Anonymous data falls outside the GDPR (Recital 26) |
+
+This depends on **the content** of the submissions not identifying the author, which is why you must check the file before uploading it. On SSD drives, overwriting a file does not guarantee that it is physically destroyed: use disk encryption (BitLocker, LUKS). The AI only makes suggestions: the grade is the teacher's decision.
+
+This section is for guidance and **is not legal advice**. Before using the tool, make sure its use complies with the law in your country and the rules of your school.
+
+### Disclaimer
+
+This software, in its **beta version 1.2**, is provided **"as is", without warranty of any kind**, express or implied, under the terms of the [MIT license](LICENSE).
+
+- **You use it entirely at your own risk.** It is your responsibility to check the result before uploading it to any external service, to check the grades before publishing them, and to comply with data protection law and your school's instructions.
+- The author **accepts no liability** for any damage, data loss, leak of personal data, wrong grade, penalty or any other consequence of using it or being unable to use it.
+- This is a personal project. **It is not an official tool**, it is not endorsed by any public administration, and it has no connection with Moodle, Anthropic, OpenAI, Microsoft or Google.
+
+### Contributing
+
+Bug reports and suggestions are welcome in *Issues*. Say which system and which Moodle version you use. **Never attach real submissions, tables from the private folder or student data**: always use made-up data.
+
+There is a single program for all languages. The code is written in Spanish and the translations are in `src/textos_en.py`, `docs/js/textos_en.js` and `docs/js/textos_va.js`; `tests/test_idiomas.py` fails if any of them falls out of date.
+
+**License:** [MIT](LICENSE) © 2026 José Luis Cebrián Márquez
+
+---
+
+## Castellano
+
+Herramienta para el profesorado que **anonimiza las entregas de una tarea de Moodle** (incluida **Aules**, el Moodle de la Conselleria d'Educació de la Comunitat Valenciana) antes de subirlas a una IA para que ayude a corregir, y que **devuelve después los nombres a las notas** para subirlas a Moodle. En esta página, donde pone «Aules» sirve igual cualquier Moodle.
 
 **Seudonimiza durante la corrección y anonimiza al terminar.** Mientras corriges, cada alumno tiene un código aleatorio, y solo tú, en tu ordenador, guardas la tabla que dice quién es quién. Cuando devuelves los nombres a las notas, el programa destruye esa tabla. A partir de ese momento, las entregas y las notas que recibió la IA son **anónimas**: nadie, ni siquiera tú, puede relacionarlas con ningún alumno.
 
 Todo el proceso se hace **en el ordenador del docente**. Ni las entregas originales ni la lista de alumnos salen de él.
 
 > [!WARNING]
-> **Versión 1.1 en pruebas.** No se ha probado lo suficiente en entornos reales. Úsala bajo tu propia responsabilidad, revisa siempre el resultado antes de subirlo a cualquier servicio y lee el [descargo de responsabilidad](#descargo-de-responsabilidad).
+> **Versión 1.2 en pruebas.** No se ha probado lo suficiente en entornos reales. Úsala bajo tu propia responsabilidad, revisa siempre el resultado antes de subirlo a cualquier servicio y lee el [descargo de responsabilidad](#descargo-de-responsabilidad).
 >
-> Está pensada para **Aules (GVA)**. **No se ha probado en otras plataformas Moodle**, así que no se sabe cómo funcionará fuera de las plataformas de la GVA.
+> Funciona con el ZIP de entregas y la hoja de calificaciones que descarga Moodle. Se creó para Aules (GVA); cada Moodle puede cambiar en versión, configuración e idioma, así que **prueba primero con una tarea de ensayo**.
 
-### Versión web (sin instalar nada) · en pruebas
+#### Versión web (sin instalar nada) · en pruebas
 
 **Dirección: https://jlcmes.github.io/AnonimizadorParaIA/**
 
 La carpeta `docs/` contiene una versión que funciona **en el navegador**, sin instalar nada: se publica con GitHub Pages (*Settings → Pages → Deploy from a branch → main → /docs*). Todo se procesa en el navegador del docente: la página solo puede cargar sus propios archivos desde su mismo sitio y tiene prohibido enviar nada a ningún otro (cabecera *Content-Security-Policy* con `connect-src 'self'` y `form-action 'none'`).
 
+Está en castellano, valenciano e inglés: se pone sola en el idioma principal del navegador y se puede cambiar con los botones de arriba.
+
 Hace lo mismo que la versión de escritorio: lee el ZIP de Aules con Word, LibreOffice, PowerPoint, PDF, Excel, Calc, código, imágenes y comprimidos ZIP, RAR o 7z; lee con OCR las imágenes y las páginas escaneadas ([Tesseract.js](https://github.com/naptha/tesseract.js), en castellano y valenciano); y hace *Preparar notas*. Además, muestra el resultado en pantalla para revisarlo y corregirlo antes de descargarlo. Lo único que no puede hacer es borrar el ZIP de Aules de tu ordenador: bórralo tú al terminar.
 
 La tabla de correspondencia se guarda solo en ese navegador: hay que anonimizar y preparar las notas en el mismo ordenador y navegador, o usar **Guardar copia** y **Cargar copia** para pasarla a otro. **No uses una ventana privada o de incógnito**, y no borres los datos de navegación entre los dos pasos: la tabla se perdería. La primera vez que se usa el OCR, la página carga unos 7 MB (el lector y los idiomas), que el navegador guarda para las siguientes veces.
 
-### Tutorial paso a paso
+#### Tutorial paso a paso
 
 Un ejemplo completo con capturas, de principio a fin y sin tecnicismos: **[leer el tutorial](TUTORIAL.md)** o **[descargarlo en PDF](Tutorial_anonimizador_aules.pdf)**.
 En valencià: **[llegir el tutorial](TUTORIAL_va.md)** o **[descarregar-lo en PDF](Tutorial_anonimizador_aules_va.pdf)**.
@@ -35,7 +144,7 @@ Para más detalle (todas las opciones, la base legal y los problemas frecuentes)
 
 ---
 
-## Qué hace
+### Qué hace
 
 ```
 Aules ──ZIP──▶ Anonimizar Aules ──.md con códigos──▶ IA ──notas.csv──▶ Preparar notas ──hoja rellena──▶ Aules
@@ -62,18 +171,18 @@ Aules ──ZIP──▶ Anonimizar Aules ──.md con códigos──▶ IA ─
 - Al terminar, **borra automáticamente la tabla de correspondencia**: la sobrescribe con datos aleatorios y la elimina. Solo la conserva si la IA ha devuelto códigos que no están en la tabla, que es señal de que se ha elegido mal la tarea.
 - Si algún alumno se queda sin nota o no aparece en la hoja de Aules, genera además un listado con nombres para que no se pierda nada al borrar la tabla.
 
-## Descarga
+### Descarga
 
 Descarga el ZIP de tu sistema desde la página de **[Releases](../../releases/latest)**:
 
 | Sistema | Archivo |
 | --- | --- |
-| Windows 10 / 11 | `anonimizador-aules-v1.1-windows.zip` |
-| LliureX y otras distribuciones Linux | `anonimizador-aules-v1.1-linux.zip` |
+| Windows 10 / 11 | `anonimizador-aules-v1.2-windows.zip` |
+| LliureX y otras distribuciones Linux | `anonimizador-aules-v1.2-linux.zip` |
 
 Cada ZIP trae solo lo de su sistema. No hace falta descargar el repositorio entero (*Code → Download ZIP*); eso es para quien quiera ver o modificar el código.
 
-## Requisitos
+### Requisitos
 
 | | Windows | LliureX / Linux |
 | --- | --- | --- |
@@ -85,16 +194,16 @@ Cada ZIP trae solo lo de su sistema. No hace falta descargar el repositorio ente
 
 No hace falta saber programar. Dependencias de Python: [`pypandoc_binary`](https://pypi.org/project/pypandoc-binary/) (incluye Pandoc) y [`pymupdf4llm`](https://pypi.org/project/pymupdf4llm/).
 
-## Instalación en Windows
+### Instalación en Windows
 
-1. Descarga `anonimizador-aules-v1.1-windows.zip` desde [Releases](../../releases/latest).
+1. Descarga `anonimizador-aules-v1.2-windows.zip` desde [Releases](../../releases/latest).
 2. Descomprímelo, por ejemplo en `Documentos`: botón derecho → *Extraer todo…*
 3. Haz doble clic en **`instalar.bat`**. Si Windows muestra "Windows protegió su PC", pulsa *Más información → Ejecutar de todas formas*.
 4. Cuando termine, verás en el Escritorio dos iconos: **Anonimizar Aules** y **Preparar notas**.
 
-## Instalación en LliureX (y otras distribuciones Linux)
+### Instalación en LliureX (y otras distribuciones Linux)
 
-1. Descarga `anonimizador-aules-v1.1-linux.zip` desde [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en `Documents` (clic derecho → *Extraer* → *Extraer aquí*).
+1. Descarga `anonimizador-aules-v1.2-linux.zip` desde [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en `Documents` (clic derecho → *Extraer* → *Extraer aquí*).
 2. Entra en la carpeta con el gestor de archivos (Dolphin), haz clic derecho en un espacio vacío y elige **Abrir terminal aquí** (o una opción parecida). Si no aparece, pulsa `F4` en Dolphin.
 3. Escribe esto y pulsa Intro:
    ```bash
@@ -117,7 +226,7 @@ No hace falta saber programar. Dependencias de Python: [`pypandoc_binary`](https
 
 **Actualizar a una versión nueva (Windows y Linux):** descomprime la nueva en otra carpeta y ejecuta su instalador; los iconos pasan a usar la nueva. Las tablas de las tareas que tengas a medias se quedan en la carpeta `PRIVADO` de la versión anterior: termina antes esas tareas con *Preparar notas* o copia esa carpeta `PRIVADO` dentro de la nueva.
 
-## Uso
+### Uso
 
 El [tutorial](TUTORIAL.md) ([valencià](TUTORIAL_va.md)) sigue estos pasos con un ejemplo y capturas; la guía para el profesorado ([castellano](docs/guia-profesorado.md) · [valencià](docs/guia-professorat.md)) explica cada opción con más detalle.
 
@@ -159,7 +268,7 @@ Al empezar, el programa pregunta si se anonimizan también las imágenes y los P
 
 `--nia` borra también los números de 8 cifras. No está activado por defecto porque borraría valores legítimos, como `11111111` en ejercicios de redes.
 
-## Limitaciones conocidas
+### Limitaciones conocidas
 
 - **No es infalible.** No detecta nombres de personas que no han entregado la tarea (familiares, alumnos de otros grupos), ni datos personales escritos de formas no previstas. **Revisa siempre el archivo antes de subirlo.**
 - **OCR:** lee bien texto impreso y capturas de pantalla, pero **muy mal la letra manuscrita**. El texto del OCR puede tener errores; la IA lo recibe marcado como tal. Cada página escaneada tarda unos segundos.
@@ -169,11 +278,11 @@ Al empezar, el programa pregunta si se anonimizan también las imágenes y los P
 - Los `.rar` con contraseña, dañados o con enlaces sospechosos no se abren: avisa.
 - **El OCR es opcional:** al empezar, el programa pregunta si se leen las imágenes (en la web, una casilla). Si no hacen falta, va mucho más rápido y las imágenes se omiten.
 - Para separar nombre y apellidos supone el formato "Nombre Apellido1 Apellido2" o "Apellidos, Nombre".
-- **Solo está pensada para Aules (GVA).** No se ha probado en otras plataformas Moodle: el formato del ZIP de entregas y de la hoja de calificaciones puede variar según la versión, la configuración y el idioma, así que no se sabe cómo funcionará fuera de las plataformas de la GVA.
+- **Cada Moodle puede ser distinto:** el formato del ZIP de entregas y de la hoja de calificaciones puede variar según la versión, la configuración y el idioma. Reconoce las hojas en castellano, valenciano e inglés.
 - Incluso en Aules, el formato de la hoja de calificaciones puede cambiar con las actualizaciones. **Prueba primero con una tarea de ensayo.**
 - En Linux, el instalador se ha probado en Ubuntu 24.04, pero **todavía no en un LliureX real**. Se agradecen los avisos de quien lo pruebe.
 
-## Protección de datos
+### Protección de datos
 
 El proceso tiene dos fases:
 
@@ -199,24 +308,24 @@ Límites de esta protección:
 
 Esta sección es orientativa y **no es asesoramiento jurídico**. Antes de usar la herramienta, el docente debe asegurarse de que su uso es conforme con las instrucciones de su administración educativa y de su centro. En la Generalitat Valenciana, el Delegado de Protección de Datos atiende en dpd@gva.es.
 
-## Descargo de responsabilidad
+### Descargo de responsabilidad
 
-Este software, en su **versión 1.1 en pruebas**, se proporciona **"tal cual", sin garantía de ningún tipo**, expresa o implícita, en los términos de la [licencia MIT](LICENSE).
+Este software, en su **versión 1.2 en pruebas**, se proporciona **"tal cual", sin garantía de ningún tipo**, expresa o implícita, en los términos de la [licencia MIT](LICENSE).
 
 - Es una **versión en pruebas**, publicada para que otros docentes la prueben y ayuden a mejorarla. Puede contener errores.
 - **Quien lo usa lo hace bajo su exclusiva responsabilidad.** Le corresponde revisar el resultado antes de subirlo a cualquier servicio externo, comprobar las notas antes de publicarlas y cumplir la normativa de protección de datos y las instrucciones de su administración.
 - El autor **no se hace responsable** de ningún daño, pérdida de datos, filtración de datos personales, calificación errónea, sanción ni de cualquier otra consecuencia derivada de su uso o de la imposibilidad de usarlo.
 - Este proyecto es una iniciativa personal. **No es una herramienta oficial** ni está avalado por la Conselleria d'Educació, la Generalitat Valenciana ni ninguna otra administración, ni tiene relación con Moodle, Anthropic, OpenAI, Microsoft ni Google.
-- No se ha probado en plataformas Moodle distintas de Aules (GVA); su uso en otras plataformas es experimental y queda bajo la responsabilidad de quien lo use.
 - Ninguna parte de este repositorio constituye asesoramiento jurídico.
 
-## Estructura del repositorio
+### Estructura del repositorio
 
 ```
 anonimizador-aules/
 ├── src/                     Código común (Python)
 │   ├── anonimizar_aules.py
-│   └── preparar_notas.py
+│   ├── preparar_notas.py
+│   └── idioma.py, textos_en.py   Idioma y textos en inglés
 ├── windows/                 Instalador y lanzadores de Windows + LEEME
 │   ├── instalar.bat
 │   ├── anonimizar.bat
@@ -225,7 +334,7 @@ anonimizador-aules/
 │   ├── instalar.sh
 │   ├── anonimizar.sh
 │   └── preparar_notas.sh
-├── docs/
+├── docs/                    Versión web (js/textos_en.js y js/textos_va.js: traducciones) y guías
 │   ├── guia-profesorado.md  Guía paso a paso para el profesorado (castellano)
 │   └── guia-professorat.md  Guia pas a pas per al professorat (valencià)
 ├── tutorial/                Imágenes del tutorial
@@ -242,12 +351,13 @@ Los lanzadores funcionan igual desde el repositorio (buscan el código en `../sr
 
 **Para publicar una versión nueva:** cambia `__version__` en los dos archivos de `src/` y ejecuta `python3 herramientas/crear_releases.py`. Los dos ZIP aparecen en `dist/`, listos para adjuntarlos a la release.
 
-## Contribuir
+### Contribuir
 
 Los avisos de errores y las propuestas de mejora son bienvenidos en *Issues*. Indica tu sistema (Windows o LliureX con su versión) y la plataforma Moodle. **No adjuntes nunca entregas reales, tablas de la carpeta `PRIVADO` ni datos de alumnos**: usa siempre datos inventados.
 
-## Historial de versiones
+### Historial de versiones
 
+- **1.2** (diciembre de 2026, en pruebas). En inglés: la web está en castellano, valenciano e inglés (según el idioma del navegador) y el programa de escritorio en castellano e inglés (`--lang`). Un solo código para todos los idiomas, con pruebas que avisan si falta una traducción. Se presenta para Moodle en general y reconoce las hojas de calificaciones de un Moodle en inglés.
 - **1.1** (diciembre de 2026, en pruebas). El profesor elige si se anonimizan las imágenes y los PDF escaneados (OCR, más lento): casilla en la versión web y pregunta al empezar en la de escritorio (`--con-ocr` / `--sin-ocr` para no preguntar). Si no se leen, las imágenes se omiten y no llegan a la IA.
 - **1.0** (diciembre de 2026, en pruebas). Revisión completa antes de publicar, por un docente y por un especialista en programación: más casos de nombres detectados (minúsculas seguidas, letras de otros alfabetos, «l·l», nombres pegados en archivos), alumnos con el mismo nombre ya no se mezclan (se usa el número de participante de Aules), hoja de Aules más flexible (columnas en otro orden, guardada con «;», en valenciano), límites contra comprimidos maliciosos, instaladores más robustos, batería de pruebas automáticas (`tests/`) y documentación revisada en castellano y valenciano. Escritorio y web pasan a llamarse igual: versión 1.0.
 - **Versión web 0.7** y **escritorio 0.5.2** (diciembre de 2026, en pruebas). La web ya lee imágenes y PDF escaneados (OCR), Excel, Calc, RAR y 7z, y permite guardar y cargar una copia de la tabla. **Corrección de privacidad (web y escritorio):** cuando el OCR pierde las barras de una ruta (`C:\\Users\\jperez` leído como `lUsersjperez`), el usuario del alumno no se detectaba; ahora sí.
@@ -259,6 +369,33 @@ Los avisos de errores y las propuestas de mejora son bienvenidos en *Issues*. In
 - **0.2** (diciembre de 2026). Soporte para LliureX y Linux: instalador `instalar.sh` con entorno propio (`.venv`), lanzadores en el Escritorio y en *Abrir con*. Se abre la carpeta de resultados también en Linux. Aviso de que no se ha probado en plataformas Moodle distintas de Aules.
 - **0.1** (diciembre de 2026). Primera versión en pruebas: anonimización con códigos aleatorios por tarea, conversión a Markdown, *Preparar notas* con la hoja de calificaciones de Aules e instalador automático para Windows.
 
-## Licencia
+### Licencia
 
 [MIT](LICENSE) © 2026 José Luis Cebrián Márquez
+
+---
+
+## Valencià
+
+Ferramenta per al professorat que **anonimitza els lliuraments d'una tasca de Moodle** (inclosa **Aules**, el Moodle de la Conselleria d'Educació) abans de pujar-los a una IA perquè ajude a corregir, i que **torna després els noms a les notes** per a pujar-les a Moodle.
+
+Mentre corregeixes, cada alumne té un codi aleatori i només tu, en el teu ordinador, guardes la taula que diu qui és qui. En tornar els noms a les notes, el programa destruïx eixa taula i el que va rebre la IA queda **anònim**. Tot es fa **en l'ordinador del docent**.
+
+> [!WARNING]
+> **Versió 1.2, en proves.** Usa-la sota la teua responsabilitat, revisa sempre el resultat abans de pujar-lo a cap servei i llig el [descàrrec de responsabilitat](#descargo-de-responsabilidad) (en castellà). Fes primer una prova amb una tasca d'assaig.
+
+- **Versió web, sense instal·lar res i en valencià:** https://jlcmes.github.io/AnonimizadorParaIA/
+- **Tutorial pas a pas:** [llegir-lo](TUTORIAL_va.md) o [descarregar-lo en PDF](Tutorial_anonimizador_aules_va.pdf)
+- **Guia completa:** [guia per al professorat](docs/guia-professorat.md)
+- **Versió d'escriptori** (Windows i LliureX): [Releases](../../releases/latest). El programa d'escriptori està en castellà i en anglés.
+
+### Com s'usa
+
+1. **Moodle:** en la tasca, tria *Descarregar tots els lliuraments*.
+2. Solta el ZIP en **1 · Anonimitzar els lliuraments** i revisa el text.
+3. Puja'l a la IA amb l'enunciat i la rúbrica, i demana-li un `notas.csv` amb les columnes `codigo;nota;comentario`.
+4. **Moodle:** descarrega el full de qualificacions de la tasca.
+5. Solta alhora `notas.csv` i el full en **2 · Preparar notes**.
+6. Revisa les notes i puja a Moodle el full emplenat.
+
+**Llicència:** [MIT](LICENSE) © 2026 José Luis Cebrián Márquez

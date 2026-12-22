@@ -8,7 +8,7 @@ Este tutorial sigue un ejemplo real de principio a fin: una práctica de 4 alumn
 
 **La idea en una frase:** el programa quita los nombres antes de que la IA vea nada, y se los vuelve a poner a las notas al final. Los nombres nunca salen de tu ordenador.
 
-> ⚠️ **Versión 1.1, en pruebas.** Úsala bajo tu responsabilidad y revisa siempre lo que subes a la IA. Está pensada para Aules (GVA) y no se ha probado en otras plataformas Moodle.
+> ⚠️ **Versión 1.2, en pruebas.** Úsala bajo tu responsabilidad y revisa siempre lo que subes a la IA. El ejemplo usa Aules, pero sirve igual para cualquier Moodle; el formato puede variar según la versión, así que haz antes una prueba.
 
 > 💻 **¿No puedes instalar programas?** Usa la **versión web**: la página https://jlcmes.github.io/AnonimizadorParaIA/ hace lo mismo dentro del navegador, sin instalar nada y sin enviar nada a internet. Los pasos son los mismos; en vez de arrastrar los archivos sobre los iconos del Escritorio, los arrastras sobre la página, y el texto anonimizado lo ves en la propia página y lo descargas con un botón. Hay que anonimizar y preparar las notas en el mismo ordenador y navegador, y **no en una ventana privada o de incógnito** (al cerrarla se perdería la tabla). La web no puede borrar el ZIP de Aules: bórralo tú.
 
@@ -28,7 +28,7 @@ Con más alumnos o con otros tipos de archivo se hace exactamente igual.
 
 ### En Windows
 
-1. Descarga **`anonimizador-aules-v1.1-windows.zip`** de la página de [Releases](../../releases/latest).
+1. Descarga **`anonimizador-aules-v1.2-windows.zip`** de la página de [Releases](../../releases/latest).
 2. Clic derecho sobre el ZIP → **Extraer todo…** → **Extraer**. Es importante descomprimirlo: si lo abres sin extraer, no funciona.
 3. En la carpeta extraída, doble clic en **`instalar.bat`**.
    - Si aparece *«Windows protegió su PC»*, pulsa **Más información** y luego **Ejecutar de todas formas**.
@@ -40,7 +40,7 @@ Al terminar tendrás dos iconos nuevos en el Escritorio: **Anonimizar Aules** y 
 
 ### En LliureX
 
-1. Descarga **`anonimizador-aules-v1.1-linux.zip`** de [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en *Documentos* (clic derecho → **Extraer aquí**).
+1. Descarga **`anonimizador-aules-v1.2-linux.zip`** de [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en *Documentos* (clic derecho → **Extraer aquí**).
 2. Entra en la carpeta, clic derecho en un hueco → **Abrir terminal aquí** o una opción parecida (o pulsa **F4** en Dolphin).
 3. Escribe `bash instalar.sh` y pulsa Intro. Si te pide la contraseña, es la de tu usuario (al escribirla no se ve nada).
 4. Cuando ponga **LISTO**, tendrás los mismos dos iconos en el Escritorio. Si preguntan si son de confianza, elige **Confiar y ejecutar**.

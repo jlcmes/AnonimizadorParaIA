@@ -17,7 +17,7 @@ if not exist "%SRC%anonimizar_aules.py" (
 )
 
 echo ==================================================
-echo    INSTALADOR DEL ANONIMIZADOR DE AULES v1.1 (en pruebas)
+echo    INSTALADOR DEL ANONIMIZADOR DE AULES v1.2 (en pruebas)
 echo    No cierres esta ventana hasta que ponga LISTO
 echo ==================================================
 echo.
