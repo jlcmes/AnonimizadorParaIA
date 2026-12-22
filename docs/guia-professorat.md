@@ -20,7 +20,7 @@ Els noms de les icones (*Anonimizar Aules*, *Preparar notas*) i els missatges de
 
 - Un ordinador amb LliureX o amb **Windows 10 o 11**, millor el teu personal. Els equips gestionats per la Conselleria poden bloquejar la instal·lació.
 - **Connexió a internet**, només durant la instal·lació (es descarreguen uns 300 MB), i uns 700 MB lliures en el disc.
-- El ZIP del teu sistema, descarregat de la pàgina de Releases del repositori en GitHub: `anonimizador-aules-v1.2-windows.zip` o `anonimizador-aules-v1.2-linux.zip`.
+- El ZIP del teu sistema, descarregat de la pàgina de Releases del repositori en GitHub: `anonimizador-moodle-v1.2-windows.zip` o `anonimizador-moodle-v1.2-linux.zip`.
 - No necessites saber programar ni instal·lar res a mà: l'instal·lador ho fa tot.
 - Si no pots instal·lar res, usa la [versió web](#versió-web-sense-installar-res).
 
@@ -28,8 +28,8 @@ Els noms de les icones (*Anonimizar Aules*, *Preparar notas*) i els missatges de
 
 Tardes uns 10 minuts (es descarreguen uns 300 MB, sobretot per l'OCR) i no has d'escriure res. Si ja tenies una versió anterior, descomprimix la nova i executa'n l'instal·lador; abans, acaba amb Preparar notas les tasques que tingues a mitges (o copia la carpeta PRIVADO de la versió anterior dins de la nova), perquè les seues taules es queden en la carpeta antiga.
 
-1. **Descomprimix el ZIP.** Botó dret sobre *anonimizador-aules-v1.2-windows.zip* → *Extraer todo…* (*Extrau-ho tot…* si el teu Windows està en valencià) → tria *Documentos* → *Extraer*. No l'executes des de dins del ZIP sense descomprimir: no funcionarà.
-2. **Obri la carpeta** *anonimizador-aules-v1.2-windows* que s'ha creat.
+1. **Descomprimix el ZIP.** Botó dret sobre *anonimizador-moodle-v1.2-windows.zip* → *Extraer todo…* (*Extrau-ho tot…* si el teu Windows està en valencià) → tria *Documentos* → *Extraer*. No l'executes des de dins del ZIP sense descomprimir: no funcionarà.
+2. **Obri la carpeta** *anonimizador-moodle-v1.2-windows* que s'ha creat.
 3. **Doble clic en `instalar.bat`.**
 4. Si apareix l'avís **«Windows protegió su PC»** («Windows ha protegit l'ordinador»), prem *Más información* → *Ejecutar de todas formas* (*Més informació* → *Executa igualment*). Ix perquè el fitxer ve d'internet; és normal.
 5. S'obri una **finestra negra**. Espera sense tancar-la. Voràs tres passos:
@@ -45,7 +45,7 @@ Si en algun pas ix un missatge amb **\[X\]**, mira la secció *Problemes freqüe
 També funciona en LliureX i en altres distribucions basades en Ubuntu o Debian (l'instal·lador s'ha provat en Ubuntu 24.04, però encara no en un LliureX real). Només cal escriure una ordre en el terminal, una vegada.
 
 1. **Descomprimix el ZIP** en la teua carpeta personal, per exemple en *Documents*: clic dret → *Extrau* → *Extrau ací*.
-2. Entra en la carpeta *anonimizador-aules-v1.2-linux* amb Dolphin, fes clic dret en un buit i tria **Obri un terminal ací** (o una opció semblant). Si no apareix, prem **F4**.
+2. Entra en la carpeta *anonimizador-moodle-v1.2-linux* amb Dolphin, fes clic dret en un buit i tria **Obri un terminal ací** (o una opció semblant). Si no apareix, prem **F4**.
 3. Escriu `bash instalar.sh` i prem Intro.
 4. Si et demana la contrasenya, és la del teu usuari de LliureX. En escriure-la no es veu res; és normal.
 5. Espera que pose **LISTO** i prem Intro.

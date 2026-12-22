@@ -30,7 +30,7 @@ Amb més alumnes o amb altres tipus de fitxer es fa exactament igual.
 
 ### En Windows
 
-1. Descarrega **`anonimizador-aules-v1.2-windows.zip`** de la pàgina de [Releases](../../releases/latest).
+1. Descarrega **`anonimizador-moodle-v1.2-windows.zip`** de la pàgina de [Releases](../../releases/latest).
 2. Clic dret sobre el ZIP → **Extraer todo…** → **Extraer** (si el teu Windows està en valencià, **Extrau-ho tot…** → **Extrau**). És important descomprimir-lo: si l'obris sense extraure'l, no funciona.
 3. En la carpeta extreta, doble clic en **`instalar.bat`**.
    - Si apareix l'avís «Windows protegió su PC» («Windows ha protegit l'ordinador»), prem **Más información** (*Més informació*) i després **Ejecutar de todas formas** (*Executa igualment*).
@@ -42,7 +42,7 @@ En acabar tindràs dues icones noves a l'Escriptori: **Anonimizar Aules** i **Pr
 
 ### En LliureX
 
-1. Descarrega **`anonimizador-aules-v1.2-linux.zip`** de [Releases](../../releases/latest) i descomprimix-lo en la teua carpeta personal, per exemple en *Documents* (clic dret → **Extrau ací**).
+1. Descarrega **`anonimizador-moodle-v1.2-linux.zip`** de [Releases](../../releases/latest) i descomprimix-lo en la teua carpeta personal, per exemple en *Documents* (clic dret → **Extrau ací**).
 2. Entra en la carpeta, clic dret en un buit → **Obri un terminal ací** o una opció semblant (o prem **F4** en Dolphin).
 3. Escriu `bash instalar.sh` i prem Intro. Si et demana la contrasenya, és la del teu usuari (en escriure-la no es veu res).
 4. Quan pose **LISTO**, tindràs les mateixes dues icones a l'Escriptori. Si pregunten si són de confiança, tria **Confia i executa**.

@@ -184,8 +184,8 @@ Descarga el ZIP de tu sistema desde la página de **[Releases](../../releases/la
 
 | Sistema | Archivo |
 | --- | --- |
-| Windows 10 / 11 | `anonimizador-aules-v1.2-windows.zip` |
-| LliureX y otras distribuciones Linux | `anonimizador-aules-v1.2-linux.zip` |
+| Windows 10 / 11 | `anonimizador-moodle-v1.2-windows.zip` |
+| LliureX y otras distribuciones Linux | `anonimizador-moodle-v1.2-linux.zip` |
 
 Cada ZIP trae solo lo de su sistema. No hace falta descargar el repositorio entero (*Code → Download ZIP*); eso es para quien quiera ver o modificar el código.
 
@@ -203,14 +203,14 @@ No hace falta saber programar. Dependencias de Python: [`pypandoc_binary`](https
 
 ### Instalación en Windows
 
-1. Descarga `anonimizador-aules-v1.2-windows.zip` desde [Releases](../../releases/latest).
+1. Descarga `anonimizador-moodle-v1.2-windows.zip` desde [Releases](../../releases/latest).
 2. Descomprímelo, por ejemplo en `Documentos`: botón derecho → *Extraer todo…*
 3. Haz doble clic en **`instalar.bat`**. Si Windows muestra "Windows protegió su PC", pulsa *Más información → Ejecutar de todas formas*.
 4. Cuando termine, verás en el Escritorio dos iconos: **Anonimizar Aules** y **Preparar notas**.
 
 ### Instalación en LliureX (y otras distribuciones Linux)
 
-1. Descarga `anonimizador-aules-v1.2-linux.zip` desde [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en `Documents` (clic derecho → *Extraer* → *Extraer aquí*).
+1. Descarga `anonimizador-moodle-v1.2-linux.zip` desde [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en `Documents` (clic derecho → *Extraer* → *Extraer aquí*).
 2. Entra en la carpeta con el gestor de archivos (Dolphin), haz clic derecho en un espacio vacío y elige **Abrir terminal aquí** (o una opción parecida). Si no aparece, pulsa `F4` en Dolphin.
 3. Escribe esto y pulsa Intro:
    ```bash
@@ -328,7 +328,7 @@ Este software, en su **versión 1.2 en pruebas**, se proporciona **"tal cual", s
 ### Estructura del repositorio
 
 ```
-anonimizador-aules/
+anonimizador-moodle/
 ├── src/                     Código común (Python)
 │   ├── anonimizar_aules.py
 │   ├── preparar_notas.py

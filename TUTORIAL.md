@@ -28,7 +28,7 @@ Con más alumnos o con otros tipos de archivo se hace exactamente igual.
 
 ### En Windows
 
-1. Descarga **`anonimizador-aules-v1.2-windows.zip`** de la página de [Releases](../../releases/latest).
+1. Descarga **`anonimizador-moodle-v1.2-windows.zip`** de la página de [Releases](../../releases/latest).
 2. Clic derecho sobre el ZIP → **Extraer todo…** → **Extraer**. Es importante descomprimirlo: si lo abres sin extraer, no funciona.
 3. En la carpeta extraída, doble clic en **`instalar.bat`**.
    - Si aparece *«Windows protegió su PC»*, pulsa **Más información** y luego **Ejecutar de todas formas**.
@@ -40,7 +40,7 @@ Al terminar tendrás dos iconos nuevos en el Escritorio: **Anonimizar Aules** y 
 
 ### En LliureX
 
-1. Descarga **`anonimizador-aules-v1.2-linux.zip`** de [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en *Documentos* (clic derecho → **Extraer aquí**).
+1. Descarga **`anonimizador-moodle-v1.2-linux.zip`** de [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en *Documentos* (clic derecho → **Extraer aquí**).
 2. Entra en la carpeta, clic derecho en un hueco → **Abrir terminal aquí** o una opción parecida (o pulsa **F4** en Dolphin).
 3. Escribe `bash instalar.sh` y pulsa Intro. Si te pide la contraseña, es la de tu usuario (al escribirla no se ve nada).
 4. Cuando ponga **LISTO**, tendrás los mismos dos iconos en el Escritorio. Si preguntan si son de confianza, elige **Confiar y ejecutar**.

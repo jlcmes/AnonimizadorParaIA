@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Genera los ZIP de la release a partir del repositorio:
-    dist/anonimizador-aules-v<versión>-windows.zip   y  -linux.zip   (castellano y valenciano)
+    dist/anonimizador-moodle-v<versión>-windows.zip   y  -linux.zip   (castellano y valenciano)
     dist/moodle-anonymizer-v<versión>-windows.zip    y  -linux.zip   (inglés)
 
 Cada ZIP es autónomo: lleva los scripts de su sistema, los .py de src/,
@@ -33,7 +33,7 @@ def añadir(z: zipfile.ZipFile, origen: Path, destino: str, ejecutable=False):
 
 
 def crear(sistema: str, ingles=False):
-    carpeta = f"{'moodle-anonymizer' if ingles else 'anonimizador-aules'}-v{VERSION}-{sistema}"
+    carpeta = f"{'moodle-anonymizer' if ingles else 'anonimizador-moodle'}-v{VERSION}-{sistema}"
     salida = DIST / f"{carpeta}.zip"
     DIST.mkdir(exist_ok=True)
     with zipfile.ZipFile(salida, "w") as z:
