@@ -2,6 +2,7 @@
 # Preparar notas v1.2 (en pruebas) - lanzador para Linux
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 PY="$DIR/.venv/bin/python"
+export ANONIMIZADOR_IDIOMA=es
 SRC="$DIR"; [ -f "$SRC/preparar_notas.py" ] || SRC="$(cd "$DIR/../src" 2>/dev/null && pwd)"
 pausa() { echo; read -rp "Pulsa Intro para cerrar..." _ || true; }
 

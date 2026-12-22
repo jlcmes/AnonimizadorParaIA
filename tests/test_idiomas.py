@@ -66,6 +66,12 @@ class TestTraducciones(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
+    def test_instaladores_al_dia(self):
+        r = subprocess.run([sys.executable, str(RAIZ / "herramientas" / "crear_instaladores_en.py"), "--comprobar"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
 class TestProgramaEnIngles(unittest.TestCase):
     def test_moodle_en_ingles(self):
         p = Programa()

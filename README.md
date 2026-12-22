@@ -62,7 +62,14 @@ The illustrated tutorial is available in [Spanish](TUTORIAL.md) and [Valencian](
 
 ### Desktop version
 
-For Windows 10/11 and Linux, from [Releases](../../releases/latest). The program itself speaks English or Spanish, depending on your computer's language (or `--lang en`). The installers and desktop icons are still in Spanish: *Anonimizar Aules* means "anonymize" and *Preparar notas* means "prepare grades".
+Download the ZIP for your system from [Releases](../../releases/latest) and unpack it:
+
+| System | File | Install |
+| --- | --- | --- |
+| Windows 10 / 11 | `moodle-anonymizer-v1.2-windows.zip` | Double-click **`install.bat`**. If you see "Windows protected your PC", choose *More info → Run anyway* |
+| Linux (Ubuntu, Debian and similar) | `moodle-anonymizer-v1.2-linux.zip` | Open a terminal in the folder and type `bash install.sh` |
+
+It installs Python if needed (Windows) and its components (about 300 MB), and creates two Desktop icons: **Anonymize submissions** and **Prepare grades**. Then drag the Moodle ZIP onto the first one, and `grades.csv` together with the grading worksheet onto the second. Do not move or delete the folder: the icons use it.
 
 ```bash
 # from the unpacked folder (Windows: py instead of .venv/bin/python)
@@ -326,6 +333,7 @@ anonimizador-aules/
 │   ├── anonimizar_aules.py
 │   ├── preparar_notas.py
 │   └── idioma.py, textos_en.py   Idioma y textos en inglés
+├── windows-en/, linux-en/   Lo mismo en inglés: se generan con crear_instaladores_en.py
 ├── windows/                 Instalador y lanzadores de Windows + LEEME
 │   ├── instalar.bat
 │   ├── anonimizar.bat
@@ -341,7 +349,8 @@ anonimizador-aules/
 ├── TUTORIAL.md, TUTORIAL_va.md               Tutorial con un ejemplo completo
 ├── Tutorial_anonimizador_aules*.pdf          El tutorial en PDF
 ├── herramientas/
-│   ├── crear_releases.py    Genera los ZIP de Windows y Linux en dist/
+│   ├── crear_releases.py    Genera los ZIP de Windows y Linux en dist/, en español y en inglés
+│   ├── crear_instaladores_en.py  Genera los instaladores en inglés a partir de los españoles
 │   └── crear_pdf_tutorial.py  Genera los PDF del tutorial
 ├── README.md
 └── LICENSE
@@ -349,7 +358,7 @@ anonimizador-aules/
 
 Los lanzadores funcionan igual desde el repositorio (buscan el código en `../src`) que desde el ZIP de la release (lo buscan en su misma carpeta).
 
-**Para publicar una versión nueva:** cambia `__version__` en los dos archivos de `src/` y ejecuta `python3 herramientas/crear_releases.py`. Los dos ZIP aparecen en `dist/`, listos para adjuntarlos a la release.
+**Para publicar una versión nueva:** cambia `__version__` en los dos archivos de `src/` y ejecuta `python3 herramientas/crear_releases.py`. Los cuatro ZIP (español e inglés) aparecen en `dist/`, listos para adjuntarlos a la release.
 
 ### Contribuir
 
@@ -357,7 +366,7 @@ Los avisos de errores y las propuestas de mejora son bienvenidos en *Issues*. In
 
 ### Historial de versiones
 
-- **1.2** (diciembre de 2026, en pruebas). En inglés: la web está en castellano, valenciano e inglés (según el idioma del navegador) y el programa de escritorio en castellano e inglés (`--lang`). Un solo código para todos los idiomas, con pruebas que avisan si falta una traducción. Se presenta para Moodle en general y reconoce las hojas de calificaciones de un Moodle en inglés.
+- **1.2** (diciembre de 2026, en pruebas). En inglés: la web está en castellano, valenciano e inglés (según el idioma del navegador) y el programa de escritorio en castellano e inglés (`--lang`), con instaladores propios en cada idioma. Un solo código para todos los idiomas, con pruebas que avisan si falta una traducción. Se presenta para Moodle en general y reconoce las hojas de calificaciones de un Moodle en inglés.
 - **1.1** (diciembre de 2026, en pruebas). El profesor elige si se anonimizan las imágenes y los PDF escaneados (OCR, más lento): casilla en la versión web y pregunta al empezar en la de escritorio (`--con-ocr` / `--sin-ocr` para no preguntar). Si no se leen, las imágenes se omiten y no llegan a la IA.
 - **1.0** (diciembre de 2026, en pruebas). Revisión completa antes de publicar, por un docente y por un especialista en programación: más casos de nombres detectados (minúsculas seguidas, letras de otros alfabetos, «l·l», nombres pegados en archivos), alumnos con el mismo nombre ya no se mezclan (se usa el número de participante de Aules), hoja de Aules más flexible (columnas en otro orden, guardada con «;», en valenciano), límites contra comprimidos maliciosos, instaladores más robustos, batería de pruebas automáticas (`tests/`) y documentación revisada en castellano y valenciano. Escritorio y web pasan a llamarse igual: versión 1.0.
 - **Versión web 0.7** y **escritorio 0.5.2** (diciembre de 2026, en pruebas). La web ya lee imágenes y PDF escaneados (OCR), Excel, Calc, RAR y 7z, y permite guardar y cargar una copia de la tabla. **Corrección de privacidad (web y escritorio):** cuando el OCR pierde las barras de una ruta (`C:\\Users\\jperez` leído como `lUsersjperez`), el usuario del alumno no se detectaba; ahora sí.

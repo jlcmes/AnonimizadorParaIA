@@ -2,6 +2,7 @@
 setlocal EnableExtensions
 chcp 65001 >nul
 title Preparar notas - Anonimizador de Aules
+set "ANONIMIZADOR_IDIOMA=es"
 
 set "SRC=%~dp0"
 if not exist "%SRC%preparar_notas.py" set "SRC=%~dp0..\src\"

@@ -2,6 +2,7 @@
 setlocal EnableExtensions
 chcp 65001 >nul
 title Anonimizador de Aules
+set "ANONIMIZADOR_IDIOMA=es"
 
 set "SRC=%~dp0"
 if not exist "%SRC%anonimizar_aules.py" set "SRC=%~dp0..\src\"

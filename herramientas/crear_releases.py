@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Genera los ZIP de la release a partir del repositorio:
-    dist/anonimizador-aules-v<versión>-windows.zip
-    dist/anonimizador-aules-v<versión>-linux.zip
+    dist/anonimizador-aules-v<versión>-windows.zip   y  -linux.zip   (castellano y valenciano)
+    dist/moodle-anonymizer-v<versión>-windows.zip    y  -linux.zip   (inglés)
 
 Cada ZIP es autónomo: lleva los scripts de su sistema, los .py de src/,
 el README, la licencia y el LEEME de su carpeta, todo en una sola carpeta.
@@ -18,8 +18,10 @@ RAIZ = Path(__file__).resolve().parent.parent
 VERSION = re.search(r'__version__ = "([^"]+)"',
                     (RAIZ / "src" / "anonimizar_aules.py").read_text(encoding="utf-8")).group(1)
 DIST = RAIZ / "dist"
+CODIGO = sorted((RAIZ / "src").glob("*.py"))
 COMUNES = [RAIZ / "README.md", RAIZ / "LICENSE", RAIZ / "docs" / "guia-profesorado.md", RAIZ / "docs" / "guia-professorat.md",
-           RAIZ / "Tutorial_anonimizador_aules.pdf", RAIZ / "Tutorial_anonimizador_aules_va.pdf"] + sorted((RAIZ / "src").glob("*.py"))
+           RAIZ / "Tutorial_anonimizador_aules.pdf", RAIZ / "Tutorial_anonimizador_aules_va.pdf"] + CODIGO
+COMUNES_EN = [RAIZ / "README.md", RAIZ / "LICENSE"] + CODIGO
 
 
 def añadir(z: zipfile.ZipFile, origen: Path, destino: str, ejecutable=False):
@@ -30,14 +32,14 @@ def añadir(z: zipfile.ZipFile, origen: Path, destino: str, ejecutable=False):
     z.writestr(info, origen.read_bytes())
 
 
-def crear(sistema: str):
-    carpeta = f"anonimizador-aules-v{VERSION}-{sistema}"
+def crear(sistema: str, ingles=False):
+    carpeta = f"{'moodle-anonymizer' if ingles else 'anonimizador-aules'}-v{VERSION}-{sistema}"
     salida = DIST / f"{carpeta}.zip"
     DIST.mkdir(exist_ok=True)
     with zipfile.ZipFile(salida, "w") as z:
-        for f in COMUNES:
+        for f in COMUNES_EN if ingles else COMUNES:
             añadir(z, f, f"{carpeta}/{f.name}")
-        for f in sorted((RAIZ / sistema).iterdir()):
+        for f in sorted((RAIZ / (sistema + "-en" if ingles else sistema)).iterdir()):
             # solo los scripts y el LEEME (nunca tablas PRIVADO, CSV o ZIP de pruebas)
             if f.is_file() and not f.name.startswith(".") and f.suffix in (".sh", ".bat", ".txt"):
                 añadir(z, f, f"{carpeta}/{f.name}", ejecutable=f.suffix == ".sh")
@@ -45,5 +47,6 @@ def crear(sistema: str):
 
 
 if __name__ == "__main__":
-    crear("windows")
-    crear("linux")
+    for sistema in ("windows", "linux"):
+        crear(sistema)
+        crear(sistema, ingles=True)
