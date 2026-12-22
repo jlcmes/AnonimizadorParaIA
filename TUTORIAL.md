@@ -10,7 +10,7 @@ Este tutorial sigue un ejemplo real de principio a fin: una práctica de 4 alumn
 
 > ⚠️ **Versión 1.2, en pruebas.** Úsala bajo tu responsabilidad y revisa siempre lo que subes a la IA. El ejemplo usa Aules, pero sirve igual para cualquier Moodle; el formato puede variar según la versión, así que haz antes una prueba.
 
-> 💻 **¿No puedes instalar programas?** Usa la **versión web**: la página https://jlcmes.github.io/AnonimizadorParaIA/ hace lo mismo dentro del navegador, sin instalar nada y sin enviar nada a internet. Los pasos son los mismos; en vez de arrastrar los archivos sobre los iconos del Escritorio, los arrastras sobre la página, y el texto anonimizado lo ves en la propia página y lo descargas con un botón. Hay que anonimizar y preparar las notas en el mismo ordenador y navegador, y **no en una ventana privada o de incógnito** (al cerrarla se perdería la tabla). La web no puede borrar el ZIP de Aules: bórralo tú.
+> 💻 **¿No puedes instalar programas?** Usa la **versión web**: la página https://jlcmes.github.io/MoodleAnonymizer/ hace lo mismo dentro del navegador, sin instalar nada y sin enviar nada a internet. Los pasos son los mismos; en vez de arrastrar los archivos sobre los iconos del Escritorio, los arrastras sobre la página, y el texto anonimizado lo ves en la propia página y lo descargas con un botón. Hay que anonimizar y preparar las notas en el mismo ordenador y navegador, y **no en una ventana privada o de incógnito** (al cerrarla se perdería la tabla). La web no puede borrar el ZIP de Aules: bórralo tú.
 
 ---
 

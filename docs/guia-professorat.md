@@ -136,7 +136,7 @@ Un límit: en discos SSD, sobreescriure un fitxer no garantix destruir-lo físic
 
 ## Versió web (sense instal·lar res)
 
-Si no pots instal·lar programes, la pàgina https://jlcmes.github.io/AnonimizadorParaIA/ fa el mateix dins del navegador. Tot es processa en el teu ordinador: la pàgina no pot enviar res a cap altre lloc. La pàgina està en castellà.
+Si no pots instal·lar programes, la pàgina https://jlcmes.github.io/MoodleAnonymizer/ fa el mateix dins del navegador. Tot es processa en el teu ordinador: la pàgina no pot enviar res a cap altre lloc. La pàgina està en castellà.
 
 1. **Anonimitzar:** deixa anar el ZIP d'Aules en el primer requadre. El text anonimitzat apareix en la mateixa pàgina: repassa'l i, si veus un nom, esborra'l allí mateix. Després prem **Descargar 00\_todas\_las\_entregas.md** i puja'l a la IA.
 2. **Preparar notes:** deixa anar alhora notas.csv i el full d'Aules en el segon requadre. Es descarrega el \_RELLENA.csv i s'esborra la taula.
