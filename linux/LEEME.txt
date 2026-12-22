@@ -1,4 +1,4 @@
-ANONIMIZADOR DE ENTREGAS DE AULES (LLIUREX/LINUX) - v1.0 (EN PRUEBAS)
+ANONIMIZADOR DE ENTREGAS DE AULES (LLIUREX/LINUX) - v1.1 (EN PRUEBAS)
 =====================================================
 Usalo bajo tu propia responsabilidad. Pensado para Aules (GVA): no se ha
 probado en otras plataformas Moodle. Lee README.md (descargo de
@@ -22,7 +22,9 @@ PRIMERA VEZ - LLIUREX / LINUX
 
 CADA TAREA
 1. Aules: descarga todas las entregas (ZIP).
-2. Arrastra el ZIP sobre "Anonimizar Aules". Se abre la carpeta _anonimizado.
+2. Arrastra el ZIP sobre "Anonimizar Aules". Pregunta si lee las imagenes
+   (Intro = si, mas lento; n = no, mas rapido y las imagenes se omiten).
+   Al terminar se abre la carpeta _anonimizado.
 3. Sube a la IA 00_todas_las_entregas.md, el enunciado y la rubrica, y pide
    las notas en un archivo notas.csv con columnas codigo;nota;comentario.
 4. Aules: descarga la "hoja de calificaciones fuera de linea" de la tarea.

@@ -47,7 +47,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-__version__ = "1.0"  # versión en pruebas
+__version__ = "1.1"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PRIVADO_DIR = SCRIPT_DIR / "PRIVADO"
 
@@ -882,6 +882,16 @@ def guardar_tabla(ruta: Path, filas):
         w.writerows(sorted(filas, key=lambda r: clave(r[1])))
 
 
+def preguntar_si_por_defecto(texto: str) -> bool:
+    """Como preguntar_si, pero Intro (o sin consola) cuenta como SÍ."""
+    if not sys.stdin or not sys.stdin.isatty():
+        return True
+    try:
+        return input(texto + " (S/n): ").strip().lower() not in ("n", "no")
+    except EOFError:
+        return True
+
+
 def preguntar_si(texto: str) -> bool:
     if not sys.stdin or not sys.stdin.isatty():
         return False
@@ -978,14 +988,23 @@ def main():
     ap.add_argument("--dias", type=int, default=30,
                     help="Borra las tablas privadas con más de N días (por defecto 30; 0 = no borrar)")
     ap.add_argument("--sin-ocr", action="store_true",
-                    help="No leer imágenes ni PDF escaneados (más rápido)")
+                    help="No leer imágenes ni PDF escaneados (más rápido; las imágenes se omiten)")
+    ap.add_argument("--con-ocr", action="store_true",
+                    help="Leer imágenes y PDF escaneados sin preguntar")
     ap.add_argument("--nia", action="store_true",
                     help="Borra también cualquier número de 8 cifras (NIA)")
     args = ap.parse_args()
 
     print(f"Anonimizador de Aules v{__version__} (en pruebas)")
     global USAR_OCR
-    USAR_OCR = not args.sin_ocr
+    if args.sin_ocr or args.con_ocr:
+        USAR_OCR = not args.sin_ocr
+    else:
+        # Lo elige el profesor: el OCR es lo más lento del proceso
+        print("\n¿Anonimizar también las IMÁGENES y los PDF escaneados? Es más lento (OCR).")
+        print("Si respondes que no, las imágenes no se envían a la IA: se omiten.")
+        USAR_OCR = preguntar_si_por_defecto("¿Leer las imágenes?")
+        print("-> Imágenes: se leen con OCR." if USAR_OCR else "-> Imágenes: se omiten (más rápido).")
     origen = Path(args.origen).expanduser().resolve()
     if not origen.exists():
         sys.exit(f"No encuentro: {origen}")

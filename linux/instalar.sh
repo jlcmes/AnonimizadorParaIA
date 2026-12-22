@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalador del Anonimizador de Aules v1.0 (en pruebas) para LliureX
+# Instalador del Anonimizador de Aules v1.1 (en pruebas) para LliureX
 # (y otras distribuciones basadas en Ubuntu/Debian).
 # Uso: abre una terminal en esta carpeta y escribe:   bash instalar.sh
 
@@ -22,7 +22,7 @@ como_admin() {
 }
 
 echo "=================================================="
-echo "   INSTALADOR DEL ANONIMIZADOR DE AULES v1.0"
+echo "   INSTALADOR DEL ANONIMIZADOR DE AULES v1.1"
 echo "   (en pruebas) - LliureX / Ubuntu / Debian"
 echo "=================================================="
 echo

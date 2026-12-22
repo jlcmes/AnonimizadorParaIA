@@ -51,7 +51,7 @@
     <p>En Aules, en la tarea, elige <b>Descargar todas las entregas</b>. Después suelta aquí el ZIP, sin descomprimirlo.</p>
     <div class="zona" id="zona1">📦 <b>Suelta aquí el ZIP de Aules</b><br>o haz clic para elegirlo</div>
     <input type="file" id="archivo1" accept=".zip" hidden>
-    <label><input type="checkbox" id="ocr" checked> Leer el texto de imágenes y PDF escaneados (OCR). La primera vez tarda unos segundos en prepararse; cada página escaneada, unos segundos más.</label><br>
+    <label class="opcion"><input type="checkbox" id="ocr" checked> <b>Anonimizar también las imágenes y los PDF escaneados</b> (más lento, con OCR).<br><span class="suave">Desmárcalo si las entregas son solo texto o no necesitas las capturas: irá mucho más rápido y las imágenes no se envían a la IA (se omiten).</span></label><br>
     <label><input type="checkbox" id="nia"> Borrar también los números de 8 cifras (NIA)</label>
     <div id="log1"></div>
     <div id="res1" hidden>

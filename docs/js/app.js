@@ -4,7 +4,7 @@
 import { Anonimizador, codigosAleatorios, clave, cmp, FN_INI, FN_FIN } from "./anonimizador.js";
 import { abrirZip, convertir, opciones, leerTexto, tamanoZip } from "./extraer.js";
 
-export const VERSION = "1.0";
+export const VERSION = "1.1";
 const $ = (s) => document.querySelector(s);
 const RE_ENTREGA = /^(.+?)_(\d+)_assignsubmission_([a-z]+)_?(.*)$/;
 // (con grupos, delante va el nombre del grupo: "SMR1A-Participante 123456")

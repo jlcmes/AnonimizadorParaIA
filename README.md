@@ -1,6 +1,6 @@
 # Anonimizador de Aules
 
-![Versión](https://img.shields.io/badge/versión-1.0-orange)
+![Versión](https://img.shields.io/badge/versión-1.1-orange)
 ![Estado](https://img.shields.io/badge/estado-en%20pruebas-red)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-blue)
 ![Plataforma](https://img.shields.io/badge/plataforma-Windows%20%7C%20LliureX%2FLinux-lightgrey)
@@ -12,7 +12,7 @@ Herramienta para el profesorado que **anonimiza las entregas de Aules** (el Mood
 Todo el proceso se hace **en el ordenador del docente**. Ni las entregas originales ni la lista de alumnos salen de él.
 
 > [!WARNING]
-> **Versión 1.0 en pruebas.** No se ha probado lo suficiente en entornos reales. Úsala bajo tu propia responsabilidad, revisa siempre el resultado antes de subirlo a cualquier servicio y lee el [descargo de responsabilidad](#descargo-de-responsabilidad).
+> **Versión 1.1 en pruebas.** No se ha probado lo suficiente en entornos reales. Úsala bajo tu propia responsabilidad, revisa siempre el resultado antes de subirlo a cualquier servicio y lee el [descargo de responsabilidad](#descargo-de-responsabilidad).
 >
 > Está pensada para **Aules (GVA)**. **No se ha probado en otras plataformas Moodle**, así que no se sabe cómo funcionará fuera de las plataformas de la GVA.
 
@@ -68,8 +68,8 @@ Descarga el ZIP de tu sistema desde la página de **[Releases](../../releases/la
 
 | Sistema | Archivo |
 | --- | --- |
-| Windows 10 / 11 | `anonimizador-aules-v1.0-windows.zip` |
-| LliureX y otras distribuciones Linux | `anonimizador-aules-v1.0-linux.zip` |
+| Windows 10 / 11 | `anonimizador-aules-v1.1-windows.zip` |
+| LliureX y otras distribuciones Linux | `anonimizador-aules-v1.1-linux.zip` |
 
 Cada ZIP trae solo lo de su sistema. No hace falta descargar el repositorio entero (*Code → Download ZIP*); eso es para quien quiera ver o modificar el código.
 
@@ -87,14 +87,14 @@ No hace falta saber programar. Dependencias de Python: [`pypandoc_binary`](https
 
 ## Instalación en Windows
 
-1. Descarga `anonimizador-aules-v1.0-windows.zip` desde [Releases](../../releases/latest).
+1. Descarga `anonimizador-aules-v1.1-windows.zip` desde [Releases](../../releases/latest).
 2. Descomprímelo, por ejemplo en `Documentos`: botón derecho → *Extraer todo…*
 3. Haz doble clic en **`instalar.bat`**. Si Windows muestra "Windows protegió su PC", pulsa *Más información → Ejecutar de todas formas*.
 4. Cuando termine, verás en el Escritorio dos iconos: **Anonimizar Aules** y **Preparar notas**.
 
 ## Instalación en LliureX (y otras distribuciones Linux)
 
-1. Descarga `anonimizador-aules-v1.0-linux.zip` desde [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en `Documents` (clic derecho → *Extraer* → *Extraer aquí*).
+1. Descarga `anonimizador-aules-v1.1-linux.zip` desde [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en `Documents` (clic derecho → *Extraer* → *Extraer aquí*).
 2. Entra en la carpeta con el gestor de archivos (Dolphin), haz clic derecho en un espacio vacío y elige **Abrir terminal aquí** (o una opción parecida). Si no aparece, pulsa `F4` en Dolphin.
 3. Escribe esto y pulsa Intro:
    ```bash
@@ -143,7 +143,7 @@ Uso desde la línea de comandos, desde la carpeta descomprimida:
 
 ```bat
 :: Windows  (--dias 0: no borrar las tablas antiguas)
-py anonimizar_aules.py "Tarea 3-12345.zip" [--sin-ocr] [--nia] [--dias 30] [-o carpeta_salida]
+py anonimizar_aules.py "Tarea 3-12345.zip" [--con-ocr | --sin-ocr] [--nia] [--dias 30] [-o carpeta_salida]
 py preparar_notas.py notas.csv "Calificaciones-...-12345.csv"
 ```
 
@@ -155,7 +155,7 @@ py preparar_notas.py notas.csv "Calificaciones-...-12345.csv"
 .venv/bin/python anonimizar_aules.py "Tarea 3-12345.zip" --nia
 ```
 
-`--sin-ocr` no lee imágenes ni páginas escaneadas.
+Al empezar, el programa pregunta si se anonimizan también las imágenes y los PDF escaneados (OCR, más lento). `--con-ocr` y `--sin-ocr` responden por adelantado; con `--sin-ocr` las imágenes se omiten.
 
 `--nia` borra también los números de 8 cifras. No está activado por defecto porque borraría valores legítimos, como `11111111` en ejercicios de redes.
 
@@ -167,7 +167,7 @@ py preparar_notas.py notas.csv "Calificaciones-...-12345.csv"
 - **No acepta formatos antiguos de Office** (`.doc`, `.ppt`, `.xls`): avisa para que pidas al alumno el formato actual o lo revises a mano.
 - De las hojas de cálculo (Excel y LibreOffice Calc) incluye como máximo 200 filas y 30 columnas por hoja. No incluye gráficos ni imágenes de la hoja, y las fórmulas aparecen con los nombres de función en inglés, que es como las guardan los dos programas (`SUM` = `SUMA`).
 - Los `.rar` con contraseña, dañados o con enlaces sospechosos no se abren: avisa.
-- `--sin-ocr` desactiva el OCR si no lo necesitas (va más rápido).
+- **El OCR es opcional:** al empezar, el programa pregunta si se leen las imágenes (en la web, una casilla). Si no hacen falta, va mucho más rápido y las imágenes se omiten.
 - Para separar nombre y apellidos supone el formato "Nombre Apellido1 Apellido2" o "Apellidos, Nombre".
 - **Solo está pensada para Aules (GVA).** No se ha probado en otras plataformas Moodle: el formato del ZIP de entregas y de la hoja de calificaciones puede variar según la versión, la configuración y el idioma, así que no se sabe cómo funcionará fuera de las plataformas de la GVA.
 - Incluso en Aules, el formato de la hoja de calificaciones puede cambiar con las actualizaciones. **Prueba primero con una tarea de ensayo.**
@@ -201,7 +201,7 @@ Esta sección es orientativa y **no es asesoramiento jurídico**. Antes de usar 
 
 ## Descargo de responsabilidad
 
-Este software, en su **versión 1.0 en pruebas**, se proporciona **"tal cual", sin garantía de ningún tipo**, expresa o implícita, en los términos de la [licencia MIT](LICENSE).
+Este software, en su **versión 1.1 en pruebas**, se proporciona **"tal cual", sin garantía de ningún tipo**, expresa o implícita, en los términos de la [licencia MIT](LICENSE).
 
 - Es una **versión en pruebas**, publicada para que otros docentes la prueben y ayuden a mejorarla. Puede contener errores.
 - **Quien lo usa lo hace bajo su exclusiva responsabilidad.** Le corresponde revisar el resultado antes de subirlo a cualquier servicio externo, comprobar las notas antes de publicarlas y cumplir la normativa de protección de datos y las instrucciones de su administración.
@@ -248,6 +248,7 @@ Los avisos de errores y las propuestas de mejora son bienvenidos en *Issues*. In
 
 ## Historial de versiones
 
+- **1.1** (diciembre de 2026, en pruebas). El profesor elige si se anonimizan las imágenes y los PDF escaneados (OCR, más lento): casilla en la versión web y pregunta al empezar en la de escritorio (`--con-ocr` / `--sin-ocr` para no preguntar). Si no se leen, las imágenes se omiten y no llegan a la IA.
 - **1.0** (diciembre de 2026, en pruebas). Revisión completa antes de publicar, por un docente y por un especialista en programación: más casos de nombres detectados (minúsculas seguidas, letras de otros alfabetos, «l·l», nombres pegados en archivos), alumnos con el mismo nombre ya no se mezclan (se usa el número de participante de Aules), hoja de Aules más flexible (columnas en otro orden, guardada con «;», en valenciano), límites contra comprimidos maliciosos, instaladores más robustos, batería de pruebas automáticas (`tests/`) y documentación revisada en castellano y valenciano. Escritorio y web pasan a llamarse igual: versión 1.0.
 - **Versión web 0.7** y **escritorio 0.5.2** (diciembre de 2026, en pruebas). La web ya lee imágenes y PDF escaneados (OCR), Excel, Calc, RAR y 7z, y permite guardar y cargar una copia de la tabla. **Corrección de privacidad (web y escritorio):** cuando el OCR pierde las barras de una ruta (`C:\\Users\\jperez` leído como `lUsersjperez`), el usuario del alumno no se detectaba; ahora sí.
 - **Versión web 0.6** (diciembre de 2026, en pruebas). Primera versión para el navegador en `docs/`: anonimizar (ZIP, Word, Writer, PowerPoint, PDF con texto) y Preparar notas, sin instalar nada.
