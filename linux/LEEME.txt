@@ -7,7 +7,7 @@ Tutorial_anonimizador_aules.pdf (castellano) o
 Tutorial_anonimizador_aules_va.pdf (valenciano).
 Mas detalle: guia-profesorado.md / guia-professorat.md (se abren con
 Kate o con cualquier editor de texto).
-Version web, sin instalar nada: https://jlcmes.github.io/AnonimizadorParaIA/
+Version web, sin instalar nada: https://jlcmes.github.io/MoodleAnonymizer/
 
 PRIMERA VEZ - LLIUREX / LINUX
 1. Descomprime este ZIP en tu carpeta personal (por ejemplo Documents).

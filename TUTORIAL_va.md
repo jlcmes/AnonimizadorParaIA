@@ -12,7 +12,7 @@ Este tutorial seguix un exemple real de principi a fi: una pràctica de 4 alumne
 
 Els noms de les icones (*Anonimizar Aules*, *Preparar notas*) i els missatges del programa estan en castellà; en este tutorial els escrivim tal com apareixen en pantalla.
 
-> 💻 **No pots instal·lar programes?** Usa la **versió web**: la pàgina https://jlcmes.github.io/AnonimizadorParaIA/ fa el mateix dins del navegador, sense instal·lar res i sense enviar res a internet. Els passos són els mateixos; en compte d'arrossegar els fitxers sobre les icones de l'Escriptori, els arrossegues sobre la pàgina, i el text anonimitzat el veus en la mateixa pàgina i el descarregues amb un botó. Cal anonimitzar i preparar les notes en el mateix ordinador i navegador, i **no en una finestra privada o d'incògnit** (en tancar-la es perdria la taula). La web no pot esborrar el ZIP d'Aules: esborra'l tu.
+> 💻 **No pots instal·lar programes?** Usa la **versió web**: la pàgina https://jlcmes.github.io/MoodleAnonymizer/ fa el mateix dins del navegador, sense instal·lar res i sense enviar res a internet. Els passos són els mateixos; en compte d'arrossegar els fitxers sobre les icones de l'Escriptori, els arrossegues sobre la pàgina, i el text anonimitzat el veus en la mateixa pàgina i el descarregues amb un botó. Cal anonimitzar i preparar les notes en el mateix ordinador i navegador, i **no en una finestra privada o d'incògnit** (en tancar-la es perdria la taula). La web no pot esborrar el ZIP d'Aules: esborra'l tu.
 
 ---
 

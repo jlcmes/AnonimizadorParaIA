@@ -132,7 +132,7 @@ Un límite: en discos SSD, sobrescribir un archivo no garantiza destruirlo físi
 
 ## Versión web (sin instalar nada)
 
-Si no puedes instalar programas, la página https://jlcmes.github.io/AnonimizadorParaIA/ hace lo mismo dentro del navegador. Todo se procesa en tu ordenador: la página no puede enviar nada a ningún otro sitio.
+Si no puedes instalar programas, la página https://jlcmes.github.io/MoodleAnonymizer/ hace lo mismo dentro del navegador. Todo se procesa en tu ordenador: la página no puede enviar nada a ningún otro sitio.
 
 1. **Anonimizar:** suelta el ZIP de Aules en el primer recuadro. El texto anonimizado aparece en la propia página: repásalo y, si ves un nombre, bórralo ahí mismo. Después pulsa **Descargar 00\_todas\_las\_entregas.md** y súbelo a la IA.
 2. **Preparar notas:** suelta a la vez notas.csv y la hoja de Aules en el segundo recuadro. Se descarga el \_RELLENA.csv y se borra la tabla.

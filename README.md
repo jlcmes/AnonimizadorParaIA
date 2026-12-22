@@ -24,7 +24,7 @@ Everything happens **on the teacher's computer**. Neither the original submissio
 
 ### Web version (nothing to install)
 
-**https://jlcmes.github.io/AnonimizadorParaIA/**
+**https://jlcmes.github.io/MoodleAnonymizer/**
 
 It runs entirely in your browser, in English, Spanish or Valencian: the language is chosen from your browser's main language, and you can change it with the buttons at the top. The page can only load its own files from its own site and is not allowed to send anything anywhere else (*Content-Security-Policy* with `connect-src 'self'` and `form-action 'none'`).
 
@@ -132,7 +132,7 @@ Todo el proceso se hace **en el ordenador del docente**. Ni las entregas origina
 
 #### Versión web (sin instalar nada) · en pruebas
 
-**Dirección: https://jlcmes.github.io/AnonimizadorParaIA/**
+**Dirección: https://jlcmes.github.io/MoodleAnonymizer/**
 
 La carpeta `docs/` contiene una versión que funciona **en el navegador**, sin instalar nada: se publica con GitHub Pages (*Settings → Pages → Deploy from a branch → main → /docs*). Todo se procesa en el navegador del docente: la página solo puede cargar sus propios archivos desde su mismo sitio y tiene prohibido enviar nada a ningún otro (cabecera *Content-Security-Policy* con `connect-src 'self'` y `form-action 'none'`).
 
@@ -393,7 +393,7 @@ Mentre corregeixes, cada alumne té un codi aleatori i només tu, en el teu ordi
 > [!WARNING]
 > **Versió 1.2, en proves.** Usa-la sota la teua responsabilitat, revisa sempre el resultat abans de pujar-lo a cap servei i llig el [descàrrec de responsabilitat](#descargo-de-responsabilidad) (en castellà). Fes primer una prova amb una tasca d'assaig.
 
-- **Versió web, sense instal·lar res i en valencià:** https://jlcmes.github.io/AnonimizadorParaIA/
+- **Versió web, sense instal·lar res i en valencià:** https://jlcmes.github.io/MoodleAnonymizer/
 - **Tutorial pas a pas:** [llegir-lo](TUTORIAL_va.md) o [descarregar-lo en PDF](Tutorial_anonimizador_aules_va.pdf)
 - **Guia completa:** [guia per al professorat](docs/guia-professorat.md)
 - **Versió d'escriptori** (Windows i LliureX): [Releases](../../releases/latest). El programa d'escriptori està en castellà i en anglés.

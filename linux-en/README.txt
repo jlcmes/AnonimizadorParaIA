@@ -3,7 +3,7 @@ MOODLE ANONYMIZER (LINUX) - v1.2 (BETA)
 Use it at your own risk. It works with Moodle; the format can vary between
 versions, so try it first with a practice assignment. Read README.md
 (disclaimer and full instructions, in English at the top).
-Web version, nothing to install: https://jlcmes.github.io/AnonimizadorParaIA/
+Web version, nothing to install: https://jlcmes.github.io/MoodleAnonymizer/
 
 FIRST TIME - LINUX (Ubuntu, Debian and similar)
 1. Unpack this ZIP in your home folder (for example in Documents).

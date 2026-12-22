@@ -3,7 +3,7 @@ MOODLE ANONYMIZER (WINDOWS) - v1.2 (BETA)
 Use it at your own risk. It works with Moodle; the format can vary between
 versions, so try it first with a practice assignment. Read README.md
 (disclaimer and full instructions, in English at the top).
-Web version, nothing to install: https://jlcmes.github.io/AnonimizadorParaIA/
+Web version, nothing to install: https://jlcmes.github.io/MoodleAnonymizer/
 
 FIRST TIME - WINDOWS
 1. Unpack this ZIP (right-click > Extract All...), for example in Documents.
