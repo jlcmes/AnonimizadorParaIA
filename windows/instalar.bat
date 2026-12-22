@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title Instalador - Anonimizador de Aules
+title Instalador - Anonimizador para Moodle
 cd /d "%~dp0"
 
 set "SRC=%~dp0"
@@ -17,7 +17,7 @@ if not exist "%SRC%anonimizar_aules.py" (
 )
 
 echo ==================================================
-echo    INSTALADOR DEL ANONIMIZADOR DE AULES v1.2 (en pruebas)
+echo    INSTALADOR DEL ANONIMIZADOR PARA MOODLE v1.3 (en pruebas)
 echo    No cierres esta ventana hasta que ponga LISTO
 echo ==================================================
 echo.
@@ -79,17 +79,17 @@ echo.
 rem ---------- 3. Accesos directos ----------
 echo [3/3] Creando los iconos del Escritorio...
 set "CARPETA=%~dp0"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=[Environment]::GetFolderPath('Desktop'); $w=New-Object -ComObject WScript.Shell; foreach($a in @(@('Anonimizar Aules','anonimizar.bat','Arrastra aqui el ZIP de entregas de Aules',47),@('Preparar notas','preparar_notas.bat','Arrastra aqui las notas de la IA y la hoja de calificaciones de Aules',70))){ $s=$w.CreateShortcut((Join-Path $d ($a[0]+'.lnk'))); $s.TargetPath=Join-Path $env:CARPETA $a[1]; $s.WorkingDirectory=$env:CARPETA; $s.IconLocation=$env:SystemRoot+'\System32\shell32.dll,'+$a[3]; $s.Description=$a[2]; $s.Save() }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=[Environment]::GetFolderPath('Desktop'); $w=New-Object -ComObject WScript.Shell; Remove-Item -LiteralPath (Join-Path $d 'Anonimizar Aules.lnk') -ErrorAction SilentlyContinue; foreach($a in @(@('Anonimizar Moodle','anonimizar.bat','Arrastra aqui el ZIP de entregas de Moodle',47),@('Preparar notas','preparar_notas.bat','Arrastra aqui las notas de la IA y la hoja de calificaciones de Moodle',70))){ $s=$w.CreateShortcut((Join-Path $d ($a[0]+'.lnk'))); $s.TargetPath=Join-Path $env:CARPETA $a[1]; $s.WorkingDirectory=$env:CARPETA; $s.IconLocation=$env:SystemRoot+'\System32\shell32.dll,'+$a[3]; $s.Description=$a[2]; $s.Save() }"
 if errorlevel 1 (
   echo       No se pudieron crear los iconos. Usa los .bat de esta carpeta.
 ) else (
-  echo       Iconos "Anonimizar Aules" y "Preparar notas" creados.
+  echo       Iconos "Anonimizar Moodle" y "Preparar notas" creados.
 )
 
 echo.
 echo ==================================================
 echo    LISTO
-echo    1. Arrastra el ZIP de Aules sobre "Anonimizar Aules".
+echo    1. Arrastra el ZIP de Moodle sobre "Anonimizar Moodle".
 echo    2. Arrastra las notas de la IA sobre "Preparar notas".
 echo ==================================================
 echo.

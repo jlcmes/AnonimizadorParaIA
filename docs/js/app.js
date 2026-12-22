@@ -5,7 +5,7 @@ import { Anonimizador, codigosAleatorios, clave, cmp, FN_INI, FN_FIN } from "./a
 import { abrirZip, convertir, opciones, leerTexto, tamanoZip } from "./extraer.js";
 import { L, idioma, cambiarIdioma, traducirEtiquetas } from "./idioma.js";
 
-export const VERSION = "1.2";
+export const VERSION = "1.3";
 const $ = (s) => document.querySelector(s);
 const RE_ENTREGA = /^(.+?)_(\d+)_assignsubmission_([a-z]+)_?(.*)$/;
 // (con grupos, delante va el nombre del grupo: "SMR1A-Participante 123456")
@@ -155,9 +155,28 @@ function filasDeTexto(texto) {
     return md.map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()))
       .filter((c) => !c.every((x) => /^:?-{2,}:?$/.test(x) || !x));
   }
-  const muestra = texto.split(/\r?\n/).slice(0, 5).join("\n");
-  const delim = [";", ",", "\t"].sort((a, b) => muestra.split(b).length - muestra.split(a).length)[0];
-  return parseCsv(texto.trim(), delim).filter((f) => f.some((c) => c.trim()));
+  const delim = delimitador(texto);
+  const filas = parseCsv(texto.trim(), delim).filter((f) => f.some((c) => c.trim()));
+  return esHojaMoodle(filas) ? filas : filas.map((f) => recomponer(f, filas[0].length, delim));
+}
+
+const esHojaMoodle = (filas) => filas.length > 0 && ["identificador", "identifier", "identificador unic"].includes(clave(filas[0][0] || ""));
+
+/** El separador se mira junto al primer código (A101;7,5;...) o en la cabecera: los
+ * comentarios pueden llevar más comas que separadores tiene el archivo. */
+function delimitador(texto) {
+  const m = /^[^\p{L}\p{N}_\n]*(?:A\d{3}|P\d+)[^\p{L}\p{N}_\n;,\t]*([;,\t])/imu.exec(texto);
+  if (m) return m[1];
+  const cabecera = texto.split(/\r?\n/).find((l) => l.trim()) || "";
+  return [";", ",", "\t"].sort((a, b) => cabecera.split(b).length - cabecera.split(a).length)[0];
+}
+
+/** Fila con más celdas que la cabecera: la IA no ha puesto comillas a una nota con
+ * coma decimal (A101,7,5,Bien) o a un comentario que lleva el separador. */
+function recomponer(f, n, delim) {
+  if (n < 2 || f.length <= n) return f;
+  if (delim === "," && f.slice(1, 3).every((c) => /^\s*\d+\s*$/.test(c))) f = [f[0], `${f[1].trim()},${f[2].trim()}`, ...f.slice(3)];
+  return [...f.slice(0, n - 1), f.slice(n - 1).join(delim)];
 }
 
 function parseCsv(t, d) {
@@ -198,6 +217,14 @@ function leerNotasIa(filas) {
 }
 
 function numero(n) { const m = /-?\d+(?:[.,]\d+)?/.exec(n || ""); return m ? parseFloat(m[0].replace(",", ".")) : null; }
+/** El número de una nota (7,5 | 7.5 | 7,5/10 | 8 puntos), o null si no se puede pasar a
+ * Moodle tal cual: letras (B+), porcentajes o notas sobre otra escala (17/20). */
+function leerNota(nota, maxima) {
+  const m = /^\s*(-?\d+(?:[.,]\d+)?)\s*(?:\/\s*(\d+(?:[.,]\d+)?)|(%)|(?:p|pt|pts|punt|punts|puntos?|points?)\.?)?\s*$/i.exec(nota || "");
+  if (!m) return null;
+  const sobre = m[3] ? 100 : numero(m[2]);
+  return sobre !== null && maxima !== null && sobre !== maxima ? null : numero(m[1]);
+}
 function formato(x, coma) { const t = x.toFixed(2).replace(/0+$/, "").replace(/\.$/, ""); return coma ? t.replace(".", ",") : t; }
 
 async function prepararNotas(archivos) {
@@ -205,7 +232,7 @@ async function prepararNotas(archivos) {
   let notas = new Map(), hoja = null, nombreHoja = null;
   for (const f of archivos) {
     const filas = filasDeTexto(leerTexto(new Uint8Array(await f.arrayBuffer())));
-    if (filas.length && ["identificador", "identifier", "identificador unic"].includes(clave(filas[0][0] || ""))) { hoja = filas; nombreHoja = f.name; }
+    if (esHojaMoodle(filas)) { hoja = filas; nombreHoja = f.name; }
     else { const n = leerNotasIa(filas); if (n.size) notas = new Map([...notas, ...n]); }
   }
   if (!notas.size) { log.innerHTML = L`<p class='error'>[X] No he encontrado notas con códigos (A123). Pide a la IA el archivo notas.csv con las columnas codigo;nota;comentario.</p>`; return; }
@@ -239,6 +266,7 @@ async function prepararNotas(archivos) {
   const salida = [];
   if (tareaTabla) salida.push(L`Tabla usada: <b>${esc(tareaTabla)}</b>`);
   let noEncontrados = [];
+  const porEncima = [], noValidas = [];
   if (hoja) {
     const cab = hoja[0], inomC = columna(cab, ["nombre", "nom complet", "full name"]), inom = inomC < 0 ? 1 : inomC;
     const inota = columna(cab, ["calificacion", "qualificacio", "grade"], ["maxima", "maxim", "maximum", "cambiada", "canviada", "canviar", "changed", "modific", "modified"]);
@@ -251,7 +279,7 @@ async function prepararNotas(archivos) {
     const codigoDeId = new Map([...ids].filter(([, i]) => i).map(([c, i]) => [i, c]));
     const porNombre = new Map();
     for (const [c, a] of tabla) { const k = claveNombre(a); porNombre.set(k, [...(porNombre.get(k) || []), c]); }
-    const encontrados = new Set(), porEncima = [];
+    const encontrados = new Set();
     let rellenas = 0;
     for (const f of hoja.slice(1)) {
       const mp = /(\d+)/.exec(f[0] || ""), nombreFila = f[inom] !== undefined ? claveNombre(f[inom]) : "";
@@ -262,10 +290,10 @@ async function prepararNotas(archivos) {
       if (!cod) continue;
       encontrados.add(cod);
       if (!notas.has(cod)) continue;
-      const [nota, com] = notas.get(cod), x = numero(nota);
+      const [nota, com] = notas.get(cod), maxima = imax >= 0 ? numero(f[imax]) : null, x = leerNota(nota, maxima);
+      if (x === null && nota) noValidas.push(`${tabla.get(cod)} (${nota})`);
       if (x !== null && inota < f.length) {
         f[inota] = formato(x, coma); rellenas++;
-        const maxima = imax >= 0 ? numero(f[imax]) : null;
         if (maxima !== null && x > maxima) porEncima.push(`${tabla.get(cod)} (${nota} > ${f[imax]})`);
       }
       if (icom >= 0 && com && icom < f.length) f[icom] = com.replace(/\n/g, "<br>");
@@ -279,6 +307,7 @@ async function prepararNotas(archivos) {
     if (noEncontrados.length) salida.push(L`[!] No encontrados en la hoja de Moodle: ${noEncontrados.map(esc).join(", ")}`);
     if (porEncima.length) salida.push(L`<span class="error">[!] Notas mayores que la calificación máxima de la tarea (¿la IA ha puntuado sobre otra escala?): ${porEncima.map(esc).join("; ")}</span>`);
   }
+  if (noValidas.length) salida.push(L`<span class="error">[!] Notas que no son un número sobre la calificación máxima (letras, 85%, 17/20...). NO se han puesto en la hoja: ${noValidas.map(esc).join("; ")}</span>`);
   if (!hoja || sinNota.length || noEncontrados.length) {
     const filas = [L`alumno;codigo;nota;comentario`.split(";"), ...[...tabla].sort((a, b) => cmp(clave(a[1]), clave(b[1])))
       .map(([c, a]) => [a, c, ...(notas.get(c) || ["", L`SIN NOTA DE LA IA: corrígelo a mano`])])];
@@ -292,6 +321,7 @@ async function prepararNotas(archivos) {
 
   if (tareaTabla) {
     if (desconocidos.length) salida.push(L`<span class='error'>[!] NO se ha borrado la tabla porque la IA devolvió códigos que no están en ella. Comprueba que es la tarea correcta.</span>`);
+    else if (noValidas.length || porEncima.length) salida.push(L`<span class='error'>[!] NO se ha borrado la tabla porque hay notas por corregir. Pide a la IA las notas solo con números, sobre la calificación máxima de la tarea, y repite este paso.</span>`);
     else {
       const t = leerTablas(); delete t[tareaTabla]; guardarTablas(t);
       salida.push(L`<span class="ok">Tabla de correspondencia <b>${esc(tareaTabla)}</b> BORRADA. Desde ahora, las entregas y notas que recibió la IA son ANÓNIMAS: ya no se pueden relacionar con ningún alumno, ni siquiera por ti.</span>`);

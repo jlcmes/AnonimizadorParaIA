@@ -48,8 +48,9 @@ import zipfile
 from pathlib import Path
 
 from idioma import L, carpeta_privada, traducir_etiquetas
+from palabras_comunes import COMUNES
 
-__version__ = "1.2"  # versión en pruebas
+__version__ = "1.3"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PRIVADO_DIR = carpeta_privada(SCRIPT_DIR)
 
@@ -63,6 +64,25 @@ RE_PARTICIPANTE = re.compile(r"^(?:.*-)?(participante|participant)\s*(\d+)$", re
 
 PARTICULAS = {"de", "del", "la", "las", "los", "el", "y", "i", "da", "das",
               "do", "dos", "van", "von", "der", "di", "le", "san", "santa"}
+
+# Con estas empieza un apellido compuesto (van der Berg -> vanderberg, al-Rashid -> alrashid)
+PREFIJOS = PARTICULAS | {"dela", "al", "bin", "ben", "abu", "ter", "den", "du", "des", "della", "st",
+                         "o", "ó", "mac", "mc", "ni", "ní"}
+SUFIJOS = {"jr", "sr", "ii", "iii", "iv"}       # John Smith Jr.
+# Palabras que, sueltas, casi nunca son el nombre aunque un alumno se llame así ("The" y Thế Anh).
+# Con el resto del nombre al lado sí se sustituyen.
+NO_SOLAS = PARTICULAS | SUFIJOS | {
+    "the", "and", "for", "this", "that", "these", "with", "from", "you", "she", "her", "his", "our", "its",
+    "not", "but", "was", "are", "has", "one", "two", "all", "any", "how", "who", "why", "out", "now", "new",
+    "can", "an", "al", "so", "no", "go", "to", "in", "on", "at", "as", "is", "it", "he", "we", "me",
+    "my", "us", "or", "of", "by", "if", "be", "am", "oh", "hi", "ok", "un", "mi", "tu", "su", "se", "lo",
+    "yo", "ya", "es", "en", "si", "ha", "que", "por", "una", "con", "sin", "els", "les", "amb", "per"}
+# Letras que Unicode no separa en letra + signo
+SIN_SIGNO = str.maketrans("łŁøØđĐðÐıħĦ", "lLoOdDdDihH")
+# Otra forma habitual de escribirlas: Müller -> Mueller, Søren -> Soeren, Weiß -> Weiss
+EN_DOS_LETRAS = {"ü": "ue", "ö": "oe", "ä": "ae", "ß": "ss", "ø": "oe", "å": "aa", "æ": "ae", "þ": "th",
+                 "Ü": "Ue", "Ö": "Oe", "Ä": "Ae", "Ø": "Oe", "Å": "Aa", "Æ": "Ae", "Þ": "Th"}
+APOSTROFOS = "'’‘ʻʼ`´"
 
 PANDOC = {".docx": "docx", ".odt": "odt", ".rtf": "rtf",
           ".html": "html", ".htm": "html"}
@@ -81,7 +101,7 @@ IMAGENES = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".svg", ".tif", ".
 # --------------------------------------------------------------------------
 def sin_tildes(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", s)
-                   if unicodedata.category(c) != "Mn")
+                   if unicodedata.category(c) != "Mn").translate(SIN_SIGNO)
 
 
 def clave(nombre: str) -> str:
@@ -100,12 +120,15 @@ def _variantes():
         base = sin_tildes(ch)
         if len(base) == 1 and base != ch:
             v.setdefault(base, set()).add(ch)
+    v["i"].add("İ")              # turco: en minúscula son dos caracteres, y el bucle no la recoge
     return {b: b + "".join(sorted(s)) for b, s in v.items()}
 
 
 VARIANTES = _variantes()
 # "l·l" valenciana: Col·lado se escribe también Col.lado, Col-lado o Collado
 PUNTO_VOLADO = "[·.•-]?"
+# O'Brien se escribe también O’Brien u OBrien
+APOSTROFO = f"[{APOSTROFOS}]?"
 
 
 def clase(ch: str, solo_mayus: bool = False) -> str:
@@ -120,10 +143,15 @@ def clase(ch: str, solo_mayus: bool = False) -> str:
     return "[" + "".join(re.escape(c) for c in sorted(chars or {ch})) + "]"
 
 
+def clase_minuscula(ch: str) -> str:
+    base = sin_tildes(ch).lower()
+    return "[" + "".join(sorted(c for c in VARIANTES.get(base, base) if c == c.lower())) + "]"
+
+
 def _caracter(ch: str, solo_mayus: bool = False) -> str:
     if ch.isalpha():
         return clase(ch, solo_mayus)
-    return PUNTO_VOLADO if ch == "·" else re.escape(ch)
+    return PUNTO_VOLADO if ch == "·" else APOSTROFO if ch == "'" else re.escape(ch)
 
 
 def patron_flexible(palabra: str, primera_mayus: bool) -> str:
@@ -135,9 +163,9 @@ NO_LETRA_DESPUES = r"(?![^\W\d_])"
 
 
 RE_PALABRA = re.compile(r"[^\W\d_]{4,}")
-# Palabra de un nombre de archivo (con la l·l valenciana dentro)
-RE_PALABRA_FN = re.compile(r"[^\W\d_](?:[^\W\d_]|·(?=[^\W\d_]))*")
-RE_TOKEN = re.compile(r"[^\W\d_]+(?:·[^\W\d_]+)*")
+# Palabra de un nombre de archivo (con la l·l valenciana o un apóstrofo dentro)
+RE_PALABRA_FN = re.compile(rf"[^\W\d_](?:[^\W\d_]|[·{APOSTROFOS}](?=[^\W\d_]))*")
+RE_TOKEN = re.compile(r"[^\W\d_]+(?:[·'][^\W\d_]+)*")
 
 
 def tokens(texto: str):
@@ -146,8 +174,67 @@ def tokens(texto: str):
 
 
 def norma(palabra: str) -> str:
-    """Forma de comparar palabras: sin tildes, en minúsculas y sin el punto volado."""
-    return re.sub(r"[·.•-]", "", sin_tildes(palabra).lower())
+    """Forma de comparar palabras: sin tildes, en minúsculas y sin punto volado ni apóstrofo."""
+    return re.sub(rf"[·.•{APOSTROFOS}-]", "", sin_tildes(palabra).lower())
+
+
+def sin_caja(ch: str) -> bool:
+    """¿Es de un alfabeto sin mayúsculas? (chino, japonés, coreano, árabe, hebreo, hindi...)"""
+    return ch >= "\u0590" and ch.isalpha() and ch.lower() == ch.upper()
+
+
+def normalizar_nombre(nombre: str) -> str:
+    """Un solo tipo de apóstrofo; y si Moodle lo ha quitado (OMalley), se vuelve a poner.
+    Si delante va el grupo ("SMR 1A-Juan Pérez"), se quita."""
+    nombre = unicodedata.normalize("NFC", nombre)
+    nombre = re.sub(r"^[^-]*\d[^-]*-\s*(?=[^\W\d_])", "", nombre)
+    nombre = re.sub(rf"(?<=[^\W\d_])[{APOSTROFOS}](?=[^\W\d_])", "'", nombre)
+    return re.sub(r"(?<![^\W\d_])([OD])(?=[A-Z][a-z])", r"\1'", nombre)
+
+
+def otras_formas(nombre: str):
+    """El mismo nombre como se escribe a veces: Mueller por Müller, Minjun por Min-jun."""
+    formas = ["".join(EN_DOS_LETRAS.get(c, c) for c in nombre),
+              "".join(EN_DOS_LETRAS[c] if c in "ßæÆþÞ" else c for c in nombre),
+              re.sub(r"(?<=[^\W\d_])-(?=[^\W\d_])", "", nombre)]
+    return [f for f in formas if f != nombre]
+
+
+def palabras_nombre(nombre: str):
+    """Palabras del nombre sin partículas ni "Jr."... salvo que la partícula sea el
+    propio nombre o apellido: An Do, Kevin Le, Van Nguyen."""
+    todas = [t for t in RE_TOKEN.findall(nombre)
+             if not sin_caja(t[0]) and sin_tildes(t).lower() not in SUFIJOS]
+    if len(todas) == 1:
+        return todas
+    return [t for i, t in enumerate(todas) if t.lower() not in PARTICULAS
+            or (t[0].isupper() and (i == len(todas) - 1
+                                    or (i == 0 and t.lower() in ("van", "do", "le", "di"))))]
+
+
+def apellido_junto(nombre: str):
+    """Apellido compuesto, todo junto: Lars van der Berg -> vanderBerg"""
+    w = [t for t in RE_TOKEN.findall(nombre.split(",", 1)[0]) if sin_tildes(t).lower() not in SUFIJOS]
+    for i, t in enumerate(w[:-1]):
+        if t.lower() in PREFIJOS and (i > 0 or "," in nombre):
+            return "".join(w[i:])
+    return None
+
+
+def literales(nombre: str):
+    """Nombres en alfabetos sin mayúsculas: se buscan tal cual, también pegados a otras
+    letras, porque el chino o el japonés no separan las palabras."""
+    partes = [p for p in re.split(r"[\s,]+", nombre) if p]
+    if not any(sin_caja(p[0]) for p in partes):
+        return []
+    formas = [r"[ \t,]*".join(re.escape(p) for p in partes)] if len(nombre) > 1 else []
+    for p in partes:
+        asiatico = all("\u2e80" <= c <= "\ud7af" for c in p)
+        if sin_caja(p[0]) and len(p) >= (2 if asiatico else 3):
+            formas.append(re.escape(p[0]) + r"[ \t]*" + re.escape(p[1:]) if asiatico else re.escape(p))
+            if asiatico and len(p) == 3:       # 李小龙 -> 小龙 (sin el apellido)
+                formas.append(re.escape(p[1:]))
+    return formas
 
 
 def trozos_camel(w: str):
@@ -167,54 +254,87 @@ def trozos_camel(w: str):
 class Anonimizador:
     def __init__(self, alumnos: dict, borrar_nia: bool):
         """alumnos: {codigo: nombre_completo}"""
-        alumnos = {c: unicodedata.normalize("NFC", n) for c, n in alumnos.items()}
-        self.reglas = []  # (regex compilada, reemplazo)
+        alumnos = {c: normalizar_nombre(n) for c, n in alumnos.items()}
+        self.reglas = []  # (regex compilada, reemplazo, palabras que no se tocan)
 
         # 1) Datos con formato fijo (antes que los nombres: los emails llevan nombres)
         self.reglas += [
             (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "[EMAIL]"),
-            (re.compile(r"(?<![\w])[XYZxyz][\s-]?\d{7}[\s-]?[A-Za-z](?![\w])"), "[DNI]"),
-            (re.compile(r"(?<![\w])\d{8}[\s-]?[A-Za-z](?![\w])"), "[DNI]"),
+            (re.compile(r"(?<![\w])[XYZxyz][\s-]?\d{7}(?:[\s-]?[A-Z]|-?[a-z])(?![\w])"), "[DNI]"),
+            (re.compile(r"(?<![\w])\d{8}(?:[\s-]?[A-Z]|-?[a-z])(?![\w])"), "[DNI]"),        # pero no "10000000 a year"
             (re.compile(r"(?<![\w.])\d{2}\.\d{3}\.\d{3}[\s-]?[A-Za-z](?![\w])"), "[DNI]"),   # 12.345.678-Z
+            (re.compile(r"(?<![\w-])\d{3}-\d{2}-\d{4}(?![\w-])"), "[DNI]"),                    # EE. UU.: 078-05-1120
             (re.compile(r"(?<![\d+])(?:\+34[\s-]?)?[6789]\d{2}(?:[\s-]?\d{3}[\s-]?\d{3}|(?:[\s-]?\d{2}){3})(?!\d)"), "[TELEFONO]"),
             (re.compile(r"(?<![\d+])(?:\+34[\s-]?)?[6789]\d[\s-]\d{3}(?:[\s-]?\d{2}){2}(?!\d)"), "[TELEFONO]"),  # 96 123 45 67
+            # EE. UU.: (555) 123-4567, 555.123.4567. Con solo espacios no: "256 512 1024" es una lista
+            (re.compile(r"(?<![\w.+-])(?:1[ .-])?(?:\(\d{3}\)[ .-]?\d{3}[ .-]|\d{3}[ .-]\d{3}[.-])\d{4}(?![\w-])"), "[TELEFONO]"),
+            (re.compile(r"(?<![\w.+])\+\d(?:[ ().-]{0,2}\d){7,14}(?!\d)"), "[TELEFONO]"),  # +44 20 7946 0958
+            # 07700 900123, 020 7946 0958, 0412 345 678, 06 12 34 56 78 (y no binario: 0101 010 1010)
+            (re.compile(r"(?<![\w.])(?=[01 .-]{0,12}[2-9])0(?:\d{4}[ -]\d{6}|\d{2}[ -]\d{4}[ -]\d{4}|"
+                        r"\d{3}[ -]\d{3}[ -]\d{3,4}|\d(?:[ .-]\d{2}){4})(?![\w-])"), "[TELEFONO]"),
         ]
         if borrar_nia:
             self.reglas.append((re.compile(r"(?<!\d)\d{8}(?!\d)"), "[NIA]"))
+        self.reglas = [(rx, rep, ()) for rx, rep in self.reglas]
+        formas = {}                            # 王伟, अनीता शर्मा...
+        for codigo, nombre in alumnos.items():
+            for f in literales(nombre):
+                formas.setdefault(f, set()).add(codigo)
+        for f, cods in sorted(formas.items(), key=lambda x: (-len(x[0]), x[0])):
+            self.reglas.append((re.compile(f), f"[{next(iter(cods))}]" if len(cods) == 1 else "[ALUMNO]", ()))
 
         # 2) Usuarios / nombres pegados: juanperez, juan.perez, jperez, jperezgarcia...
         pegados = {}
         # 3) Palabras sueltas del nombre (solo si van en mayúscula inicial o todo mayúsculas)
         duenos = {}
+        self.pares = {}   # nombre+apellido juntos, para nombres de archivo (AnDoEssay)
         propias = {}      # codigo -> palabras de su nombre (2 letras o más)
         duenos_n = {}     # palabra normalizada -> códigos
-        for codigo, nombre in alumnos.items():
+        for codigo, nombre in [(c, f) for c, n in alumnos.items() for f in [n, *otras_formas(n)]]:
             nombres, apellidos = self._partes(nombre)
-            for t in nombres + apellidos:
+            suyas = nombres + apellidos
+            suyas += [x for t in suyas if "'" in t for x in t.split("'") if len(x) >= 4]   # D'Angelo -> Angelo
+            junto = apellido_junto(nombre)
+            for t in suyas + ([junto] if junto else []):
                 k = sin_tildes(t).lower()
-                if len(t) >= 3:
+                if len(t) >= 2 and k not in PARTICULAS:
                     duenos.setdefault(k, set()).add(codigo)
                 if len(t) >= 2:
                     if k not in propias.setdefault(codigo, []):
                         propias[codigo].append(k)
                     duenos_n.setdefault(norma(t), set()).add(codigo)
-            for noms, aps in self._ordenes(nombre, nombres, apellidos):
-                for pat in self._pegados(noms, aps):
-                    pegados.setdefault(pat, codigo)
-        pegados = sorted(pegados.items(), key=lambda x: -len(x[0]))
-        for pat, codigo in pegados:
+            for i, (noms, aps) in enumerate(self._ordenes(nombre, nombres, apellidos)):
+                for pat, raro, con_inicial in self._pegados(noms, aps):
+                    # Los menos habituales van detrás: jgarcia es antes Javier García que Juan Pérez García
+                    nivel = 1 if i or raro else 0
+                    antes = pegados.get(pat)
+                    if not antes or antes[0] > nivel:
+                        pegados[pat] = (nivel, codigo, raro, con_inicial)
+                    elif antes[0] == nivel and antes[1] != codigo:   # jperez: ¿Juan o Jorge Pérez?
+                        pegados[pat] = (nivel, "ALUMNO", raro, con_inicial)
+                if noms and aps:
+                    for par in (noms[0] + aps[0], aps[0] + noms[0]):
+                        self.pares.setdefault(norma(par), set()).add(codigo)
+            if junto and len(junto) >= 6:      # alrashid, vanderberg: tampoco en minúsculas es otra palabra
+                pegados.setdefault(patron_flexible(sin_tildes(junto).lower(), False), (1, codigo, True, False))
+        # Un usuario con inicial no puede ser una palabra corriente ("along" y Amy Long)
+        # ni el nombre de otro alumno ("martina" y Martin A.)
+        no_usuario = COMUNES | set(duenos)
+        pegados = sorted(pegados.items(), key=lambda x: (x[1][0], -len(x[0])))
+        for pat, (_, codigo, _, con_inicial) in pegados:
             self.reglas.append((re.compile(NO_LETRA_ANTES + pat + NO_LETRA_DESPUES),
-                                f"[{codigo}]"))
+                                f"[{codigo}]", no_usuario if con_inicial else ()))
         # En el texto OCR los separadores se pierden ("C:\\Users\\jperez" -> "lUsersjperez"):
         # allí los usuarios se buscan también pegados a otras letras.
-        self.pegados_ocr = [(re.compile(pat), f"[{codigo}]") for pat, codigo in pegados]
+        self.pegados_ocr = [(re.compile(pat), f"[{codigo}]", no_usuario if con_inicial else ())
+                            for pat, (_, codigo, raro, con_inicial) in pegados if not raro]
 
         # Nombre y apellidos seguidos, escritos como sea (también en minúsculas:
         # "juan pérez", "pérez garcía, juan"). Cada palabra sola en minúsculas
         # no se toca (podría ser una palabra corriente: rosa, blanco, pilar...).
         parts = "|".join(patron_flexible(x, False)
                          for x in sorted(PARTICULAS, key=lambda x: (-len(x), x)))
-        sep = r"(?:[ \t,-]+(?:" + parts + r")" + NO_LETRA_DESPUES + r")*[ \t,-]+"
+        sep = r"(?:[ \t,-]+(?:" + parts + r"|[A-Za-z]\.)" + NO_LETRA_DESPUES + r")*[ \t,-]+"
         self.duenos_n = duenos_n
         self.secuencias = []
         for codigo, ks in propias.items():
@@ -222,20 +342,25 @@ class Anonimizador:
             self.secuencias.append((re.compile(
                 NO_LETRA_ANTES + f"(?:{alt})(?:{sep}(?:{alt}))+" + NO_LETRA_DESPUES), codigo))
 
+        self.pares = {k: f"[{next(iter(c))}]" if len(c) == 1 else "[ALUMNO]" for k, c in self.pares.items()}
         self.reglas_palabras = []
         for tok, cods in sorted(duenos.items(), key=lambda x: -len(x[0])):
             reemplazo = f"[{next(iter(cods))}]" if len(cods) == 1 else "[ALUMNO]"
             normal = patron_flexible(tok, True)                       # Pérez / PÉREZ
             mayus = "".join(_caracter(c, True) for c in tok)          # PEREZ
+            if len(tok) == 2:                                         # Li, Ng; pero no LI ni li
+                mayus = normal = clase(tok[0], True) + clase_minuscula(tok[1])
             self.reglas_palabras.append((re.compile(
-                NO_LETRA_ANTES + f"(?:{mayus}|{normal})" + NO_LETRA_DESPUES), reemplazo))
+                NO_LETRA_ANTES + f"(?:{mayus}|{normal})" + NO_LETRA_DESPUES), reemplazo, NO_SOLAS))
 
         # Para nombres de archivo: cualquier palabra del nombre, sin importar mayúsculas
         self.tokens_ci = {}
         for t, c in duenos.items():
+            if len(t) < 3 or t in NO_SOLAS:
+                continue
             rep = f"[{next(iter(c))}]" if len(c) == 1 else "[ALUMNO]"
             self.tokens_ci[t] = rep
-            self.tokens_ci.setdefault(t.replace("·", ""), rep)
+            self.tokens_ci.setdefault(norma(t), rep)
         # ...y, si tienen 4 letras o más, también dentro de otra palabra (practicajuanperez.pdf)
         self.largos = sorted((t for t in self.tokens_ci if len(t) >= 4), key=lambda x: (-len(x), x))
 
@@ -243,7 +368,7 @@ class Anonimizador:
         self.aprox = {t: (f"[{next(iter(c))}]" if len(c) == 1 else "[ALUMNO]")
                       for t, c in duenos.items() if len(t) >= 4}
 
-        part = r"(?:[ \t,]+(?:de|del|la|las|los|y|i|DE|DEL|LA|LAS|LOS|Y|I))*[ \t,]+"
+        part = r"(?:[ \t,]+(?:de|del|la|las|los|y|i|DE|DEL|LA|LAS|LOS|[A-Z]\.?))*[ \t,]+"   # y "[A101] Q. [A101]"
         self.colapsar = re.compile(r"\[(A\d+|ALUMNO)\](?:" + part + r"\[\1\])+")
         self.mixto1 = re.compile(r"\[ALUMNO\]" + part + r"\[(A\d+)\]")
         self.mixto2 = re.compile(r"\[(A\d+)\]" + part + r"\[ALUMNO\]")
@@ -252,8 +377,8 @@ class Anonimizador:
     def _partes(nombre: str):
         if "," in nombre:                      # "Apellidos, Nombre"
             ap, nom = nombre.split(",", 1)
-            return tokens(nom), tokens(ap)
-        t = tokens(nombre)                     # "Nombre Apellido1 Apellido2"
+            return palabras_nombre(nom), palabras_nombre(ap)
+        t = palabras_nombre(nombre)                     # "Nombre Apellido1 Apellido2"
         if len(t) >= 3:
             return t[:-2], t[-2:]
         if len(t) == 2:
@@ -265,9 +390,16 @@ class Anonimizador:
         """Órdenes posibles del nombre: el normal y, por si Moodle lo da como
         "Apellido1 Apellido2 Nombre", el inverso."""
         ordenes = [(nombres, apellidos)]
-        t = tokens(nombre)
+        t = palabras_nombre(nombre)
         if "," not in nombre and len(t) in (2, 3):
             ordenes.append((t[-1:], t[:-1]))
+        if "," not in nombre and len(t) >= 3:  # John Quincy Public -> jpublic
+            ordenes.append((t[:1], t[-1:]))
+        if "," not in nombre and len(t) >= 4:  # Nguyễn Thị Minh Khai -> knguyen
+            ordenes.append((t[-1:], t[:1]))
+        junto = apellido_junto(nombre)
+        if junto and nombres:
+            ordenes.append((nombres[:1], [junto]))
         return ordenes
 
     @staticmethod
@@ -279,21 +411,37 @@ class Anonimizador:
         s2 = sin_tildes(apellidos[1]).lower() if len(apellidos) > 1 else None
         sep = r"[._-]?"
         cola = f"(?:{sep}{patron_flexible(s2, False)})?" if s2 else ""
-        pats = []
+        nf, sf = patron_flexible(n, False), patron_flexible(s1, False)
+        pats = []                              # (patrón, ¿poco habitual?, ¿con inicial?)
         if len(n + s1) >= 5:
-            pats.append(patron_flexible(n, False) + sep + patron_flexible(s1, False) + cola)
+            pats.append((nf + sep + sf + cola, False, False))
+            pats.append((sf + sep + nf, True, False))                   # perezjuan
+        else:
+            pats.append((nf + "[._-]" + sf, True, False))               # an.do
         if len(s1) >= 4:
-            pats.append(clase(n[0]) + sep + patron_flexible(s1, False) + cola)
+            pats.append((clase(n[0]) + sep + sf + cola, False, True))
             if len(nombres) >= 2:              # María José García -> mjgarcia
-                pats.append(clase(n[0]) + sep + clase(sin_tildes(nombres[1])[0]) + sep +
-                            patron_flexible(s1, False) + cola)
+                pats.append((clase(n[0]) + sep + clase(sin_tildes(nombres[1])[0]) + sep + sf + cola, False, True))
+        else:                                  # kle, mkim: muy cortos; solo si se ve que es un usuario
+            u = clase(n[0]) + sf
+            pats.append((rf"(?:(?<=[\\/@]){u}|{u}(?=\d)" + (f"|{clase(n[0])}[._]{sf})" if len(s1) == 3 else ")"),
+                         True, True))
+        # smithj, emilyj. Con estas iniciales hace falta el punto: si no, puede ser un
+        # plural u otro nombre (marks, martina, mario, perez)
+        for largo, pat, ini in ((s1, sf, n[0]), (n, nf, s1[0])):
+            if len(largo) >= 4:
+                pats.append((pat + ("[._-]" if ini in "aeosz" else sep) + clase(ini), True, True))
         return pats
 
     def _secuencia(self, m, codigo, n):
         """Reemplazo de "juan pérez": el código si solo hay un alumno con todas
         esas palabras; [ALUMNO] si hay varios."""
         cods = None                            # alumnos que tienen TODAS esas palabras
-        for w in re.split(r"[ \t,-]+", m.group(0)):
+        ws = re.split(r"[ \t,-]+", m.group(0))
+        # "do an" no es An Do: con palabras tan corrientes, solo si van en mayúscula
+        if all(w.lower() in NO_SOLAS for w in ws) and any(w[:1].islower() for w in ws):
+            return m.group(0)
+        for w in ws:
             k = norma(w)
             if k and k not in PARTICULAS and k in self.duenos_n:
                 cods = self.duenos_n[k] if cods is None else cods & self.duenos_n[k]
@@ -323,6 +471,8 @@ class Anonimizador:
             if not w[0].isupper():
                 return w
             k = sin_tildes(w).lower()
+            if k in COMUNES:                   # "More" no es "Moore" mal leído
+                return w
             # confusiones típicas del OCR: ñ->fi, m->rn, d->cl, i->l/1
             k2 = k.replace("fi", "n").replace("rn", "m").replace("cl", "d").replace("1", "i")
             for tok, rep in self.aprox.items():
@@ -334,8 +484,8 @@ class Anonimizador:
 
         def bloque(m):
             b = m.group(1)
-            for rx, rep in self.pegados_ocr:
-                b, k = rx.subn(rep, b)
+            for rx, rep, no in self.pegados_ocr:
+                b, k = self._sustituir(rx, rep, no, b)
                 n[0] += k
             return RE_PALABRA.sub(palabra, b)
         texto = re.sub(re.escape(OCR_INI) + r"(.*?)" + re.escape(OCR_FIN), bloque, texto, flags=re.S)
@@ -349,11 +499,11 @@ class Anonimizador:
 
     def _palabra_fn(self, w: str, n) -> str:
         k = sin_tildes(w).lower()
-        rep = self.tokens_ci.get(k) or self.tokens_ci.get(k.replace("·", ""))
+        rep = self.tokens_ci.get(k) or self.tokens_ci.get(norma(w))
         if rep:
             n[0] += 1
             return rep
-        if len(k) != len(w):
+        if len(k) != len(w) or k in COMUNES:
             return w
         salida, i = [], 0
         while i < len(k):
@@ -375,25 +525,56 @@ class Anonimizador:
             w = m.group(0)
             if len(w) < 3:
                 return w
-            return "".join(self._palabra_fn(t, n) for t in trozos_camel(w))
+            rep = self.tokens_ci.get(norma(w))
+            if rep:
+                n[0] += 1
+                return rep
+            ts = [t for x in re.split(f"([{APOSTROFOS}])", w) for t in trozos_camel(x)]
+            # IanMcDonaldEssay: primero se prueban los trozos juntos (McDonald) y luego sueltos
+            salida, i = [], 0
+            while i < len(ts):
+                j, rep = next(((j, r) for j in range(len(ts), i + 1, -1) for k in [norma("".join(ts[i:j]))]
+                               for r in [self.pares.get(k) or self.tokens_ci.get(k)] if r), (0, ""))
+                if j:
+                    salida.append(rep)
+                    n[0] += 1
+                    i = j
+                else:
+                    salida.append(self._palabra_fn(ts[i], n))
+                    i += 1
+            return "".join(salida)
 
         def bloque(m):
             return RE_PALABRA_FN.sub(palabra, m.group(1))
         texto = re.sub(re.escape(FN_INI) + r"(.*?)" + re.escape(FN_FIN), bloque, texto, flags=re.S)
         return texto, n[0]
 
+    @staticmethod
+    def _sustituir(rx, rep, no, texto: str):
+        """Como rx.subn, pero deja como están las palabras de «no»."""
+        n = [0]
+
+        def f(m):
+            w = m.group(0).lower()
+            if (w if no is NO_SOLAS else sin_tildes(w)) in no:
+                return m.group(0)
+            n[0] += 1
+            return rep
+        return rx.sub(f, texto), n[0]
+
     def __call__(self, texto: str):
-        texto = unicodedata.normalize("NFC", texto)
+        # (la minúscula de "İ" en otros programas son dos caracteres: i + punto)
+        texto = unicodedata.normalize("NFC", texto).replace("i\u0307", "i")
         total = 0
-        for rx, rep in self.reglas:
-            texto, n = rx.subn(rep, texto)
+        for rx, rep, no in self.reglas:
+            texto, n = self._sustituir(rx, rep, no, texto)
             total += n
         cuenta = [0]
         for rx, codigo in self.secuencias:
             texto = rx.sub(lambda m, c=codigo: self._secuencia(m, c, cuenta), texto)
         total += cuenta[0]
-        for rx, rep in self.reglas_palabras:
-            texto, n = rx.subn(rep, texto)
+        for rx, rep, no in self.reglas_palabras:
+            texto, n = self._sustituir(rx, rep, no, texto)
             total += n
         texto, n = self._aproximado(texto)
         total += n

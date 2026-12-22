@@ -32,6 +32,10 @@ export const EN = {
     "grades_with_names_{}.csv",
   "SIN NOTA DE LA IA: corrígelo a mano":
     "NO GRADE FROM THE AI: grade it by hand",
+  "<span class=\"error\">[!] Notas que no son un número sobre la calificación máxima (letras, 85%, 17/20...). NO se han puesto en la hoja: {}</span>":
+    "<span class=\"error\">[!] Grades that are not a number out of the maximum grade (letters, 85%, 17/20...). They have NOT been written to the worksheet: {}</span>",
+  "<span class='error'>[!] NO se ha borrado la tabla porque hay notas por corregir. Pide a la IA las notas solo con números, sobre la calificación máxima de la tarea, y repite este paso.</span>":
+    "<span class='error'>[!] The code table has NOT been deleted because some grades need fixing. Ask the AI for grades as plain numbers, out of the assignment's maximum grade, and repeat this step.</span>",
   "<span class=\"error\">[!] Notas mayores que la calificación máxima de la tarea (¿la IA ha puntuado sobre otra escala?): {}</span>":
     "<span class=\"error\">[!] Grades above the maximum grade for the assignment (did the AI use a different scale?): {}</span>",
   "[!] No encontrados en la hoja de Moodle: {}":
@@ -177,7 +181,7 @@ export const EN_HTML = {
   "🔒 <b>Todo ocurre en este navegador.</b> La página solo carga sus propias piezas (el lector de PDF, el OCR…) desde este mismo sitio y tiene prohibido enviar nada a ningún otro: ni las entregas ni los nombres salen de tu ordenador.":
     "🔒 <b>Everything happens in this browser.</b> The page only loads its own parts (the PDF reader, the OCR…) from this same site and is not allowed to send anything anywhere else: neither the submissions nor the names leave your computer.",
   "📘 ¿Primera vez? Lee el <a href=\"https://github.com/jlcmes/MoodleAnonymizer/blob/main/TUTORIAL.md\" target=\"_blank\" rel=\"noopener\">tutorial paso a paso</a> (<a href=\"https://github.com/jlcmes/MoodleAnonymizer/blob/main/TUTORIAL_va.md\" target=\"_blank\" rel=\"noopener\">en valencià</a>) o la <a href=\"https://github.com/jlcmes/MoodleAnonymizer/blob/main/docs/guia-profesorado.md\" target=\"_blank\" rel=\"noopener\">guía completa</a> (<a href=\"https://github.com/jlcmes/MoodleAnonymizer/blob/main/docs/guia-professorat.md\" target=\"_blank\" rel=\"noopener\">en valencià</a>).":
-    "📘 First time here? Read <a href=\"https://github.com/jlcmes/MoodleAnonymizer/blob/main/README.md\" target=\"_blank\" rel=\"noopener\">how it works, step by step</a>. The illustrated tutorial is available <a href=\"https://github.com/jlcmes/MoodleAnonymizer/blob/main/TUTORIAL.md\" target=\"_blank\" rel=\"noopener\">in Spanish</a> and <a href=\"https://github.com/jlcmes/MoodleAnonymizer/blob/main/TUTORIAL_va.md\" target=\"_blank\" rel=\"noopener\">in Valencian</a>.",
+    "📘 First time here? Read the <a href=\"https://github.com/jlcmes/MoodleAnonymizer/blob/main/TUTORIAL_en.md\" target=\"_blank\" rel=\"noopener\">step-by-step tutorial</a>.",
   "⚠️ <b>Versión en pruebas.</b> Funciona con las entregas descargadas de Moodle (incluida Aules, el Moodle de la GVA). Úsala bajo tu responsabilidad y revisa siempre el texto antes de subirlo a la IA.":
     "⚠️ <b>Beta version.</b> Works with submissions downloaded from Moodle. Use it at your own risk and always check the text before uploading it to the AI. ID and phone numbers are recognized in Spanish formats only: check any others by hand.",
   "1 · Anonimizar las entregas":

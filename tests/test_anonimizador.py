@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Batería de pruebas del Anonimizador de Aules.
+Batería de pruebas del Anonimizador para Moodle.
 
     python3 -m unittest discover -s tests -v      (o:  python3 -m pytest tests)
 
@@ -79,6 +79,49 @@ CASOS_FUGA = [
 ]
 
 
+# Alumnado de otros países: nombre en Moodle -> formas que tienen que desaparecer del todo
+MUNDO = {
+    "John Q. Public": ["John Public", "john q. public", "jpublic", "publicj", "john.public"],
+    "Robert James Davis Jr.": ["Robert Davis", "rdavis", "davis.r", "Davis, Robert"],
+    "Erin O'Brien": ["Erin O’Brien", "OBrien", "O'BRIEN", "O`Brien", "eobrien", "erin.obrien"],
+    "Kevin OMalley": ["Kevin O'Malley", "OMalley", "O’Malley", "komalley"],
+    "LaToya D'Angelo": ["Latoya", "DAngelo", "D’Angelo", "D'ANGELO"],
+    "Kaʻiulani Kālama": ["Kaiulani Kalama", "Ka'iulani", "Ka‘iulani"],
+    "An Do": ["An Do", "AN DO", "Do, An"],
+    "Period 3-Aaliyah Washington": ["Aaliyah Washington", "awashington", "washington.aaliyah"],
+    "Nguyễn Thị Minh Khai": ["Nguyen Thi Minh Khai", "nguyen thi minh khai", "knguyen", "Khai"],
+    "Seán Ó Súilleabháin": ["Sean O Suilleabhain", "sosuilleabhain"],
+    "Kevin Le": ["Kevin Le", "kevin le", "LE, KEVIN"],
+    "Jo Ng": ["Jo Ng", "jo ng", "Ng", "Jo"],
+    "Trần Thế Anh": ["Tran The Anh", "tran the anh", "Thế", "TRẦN THẾ ANH"],
+    "Đặng Văn Đức": ["Dang Van Duc", "Dang", "Đức"],
+    "Kim Min-jun": ["Kim Min Jun", "Minjun", "Minjun Kim", "Min-Jun"],
+    "Mohammed al-Rashid": ["alrashid", "malrashid", "AL-RASHID", "Al Rashid"],
+    "João Pedro dos Santos": ["Joao dos Santos", "jdossantos", "DosSantos"],
+    "Lars van der Berg": ["Vanderberg", "lvanderberg", "lars.vanderberg"],
+    "Stanisław Wałęsa": ["Stanislaw Walesa", "WALESA", "swalesa"],
+    "Işık Yılmaz": ["Isik Yilmaz", "IŞIK YILMAZ"],
+    "İbrahim Çelik": ["Ibrahim Celik", "İbrahim", "ibrahim çelik", "i̇brahim çelik"],
+    "Jürgen Müller": ["Juergen Mueller", "Jurgen Muller", "jmueller"],
+    "Anna Weiß": ["Anna Weiss", "WEISS"],
+    "Søren Kjær": ["Soren Kjaer", "Soeren Kjaer", "soren.kjaer"],
+    "王伟": ["王伟", "王 伟"],
+    "李小龙": ["李小龙", "小龙"],
+    "अनीता शर्मा": ["अनीता शर्मा", "शर्मा"],
+    "محمد حسن": ["محمد حسن", "محمد"],
+    "Олександр Шевченко": ["Олександр Шевченко", "шевченко олександр"],
+}
+# (alumno, texto que tiene que quedar igual)
+SIN_TOCAR = [
+    ("Trần Thế Anh", "The results are shown below."), ("Amy Long", "We walked along the river."),
+    ("Sam Hall", "We shall see."), ("Pat Rice", "The price went up."), ("Paul Lane", "The plane landed."),
+    ("Charles Whitmore III", "World War III"), ("An Do", "can you do an experiment"), ("Mark Hill", "marks out of 10"),
+    ("Li Wu", "the li tag and the LI pin"), ("Martin Allen", "la martina"),
+    ("Juan Pérez", "It costs 10000000 a year"), ("Juan Pérez", "256 512 1024 2048"),
+    ("Juan Pérez", "0101 0101 0101 1010 010 1010 1010"),
+]
+
+
 def anon(alumnos=None, nia=False):
     return aa.Anonimizador(alumnos or ALUMNOS, nia)
 
@@ -134,6 +177,37 @@ class TestReglas(unittest.TestCase):
         self.assertEqual(a("NIA 10293847")[0], "NIA 10293847")
         self.assertEqual(aa.Anonimizador({}, True)("NIA 10293847")[0], "NIA [NIA]")
 
+    def test_nombres_de_otros_paises(self):
+        for nombre, formas in MUNDO.items():
+            a = aa.Anonimizador({"A500": nombre}, False)
+            for f in formas:
+                self.assertEqual(a(f"by {f}; ok")[0], "by [A500]; ok", f"{nombre}: {f}")
+        self.assertEqual(aa.Anonimizador({"A1": "李小龙"}, False)("我叫李小龙学生")[0], "我叫[A1]学生")
+        a = aa.Anonimizador({"A1": "John Quincy Public"}, False)
+        self.assertEqual(a("John Q. Public")[0], "[A1]")
+
+    def test_palabras_corrientes_en_ingles(self):
+        for nombre, t in SIN_TOCAR:
+            self.assertEqual(aa.Anonimizador({"A500": nombre}, False)(t)[0], t, nombre)
+
+    def test_usuario_del_alumno_correcto(self):
+        # jgarcia es Javier García, no Juan Pérez García; martina es Martina, no Martin A.
+        a = aa.Anonimizador({"A1": "Juan Pérez García", "A2": "Javier García"}, False)
+        self.assertEqual(a("jgarcia y jperez")[0], "[A2] y [A1]")
+        a = aa.Anonimizador({"A1": "Juan Pérez", "A2": "Jorge Pérez", "A3": "Eva Gil"}, False)
+        self.assertEqual(a("jperez | juanperez; C:\\Users\\egil; egil7 y la metodología ágil")[0],
+                         "[ALUMNO] | [A1]; C:\\Users\\[A3]; [A3]7 y la metodología ágil")
+        a = aa.Anonimizador({"A1": "Pere Zapata", "A2": "Ana Pérez", "A3": "Adrià Navarro", "A4": "Adrián Soler"}, False)
+        self.assertEqual(a("Pérez y Adrián")[0], "[A2] y [A4]")
+
+    def test_telefonos_de_otros_paises(self):
+        a = aa.Anonimizador({}, False)
+        for t in ["(555) 123-4567", "555-123-4567", "555.123.4567", "+1 555 123 4567", "1-800-555-0199",
+                  "+1-712-555-0142", "07700 900123", "+44 7700 900123", "020 7946 0958", "0412 345 678",
+                  "06 12 34 56 78", "+49 30 901820"]:
+            self.assertEqual(a(f"tel {t}.")[0], "tel [TELEFONO].", t)
+        self.assertEqual(a("SSN 078-05-1120")[0], "SSN [DNI]")
+
     def test_no_rompe_datos_tecnicos(self):
         a = anon()
         for t in ["IP 192.168.1.100 máscara 255.255.255.0", "ping 64.233.160.0", "fecha 2025-12-21",
@@ -150,11 +224,25 @@ class TestReglas(unittest.TestCase):
                               ("treball_collado.odt", ["collado"]),
                               ("LUCIA_COLLADO.pdf", ["lucia", "collado"]),
                               ("stefan-popescu.png", ["stefan", "popescu"]),
-                              ("nunez_angels.docx", ["nunez", "angels"])]:
+                              ("nunez_angels.docx", ["nunez", "angels"]),
+                              ("PauD'AlessandroFerrer.odt", ["pau", "alessandro", "ferrer"])]:
             salida = a.nombre_archivo(f)
             for p in prohibidas:
                 self.assertFalse(contiene(salida, p), f"{f} -> {salida}")
             self.assertEqual(Path(salida).suffix, Path(f).suffix)
+
+    def test_nombres_de_archivo_en_ingles(self):
+        for nombre, f, sale in [("Ian McDonald", "IanMcDonaldEssay.docx", "[A1]Essay.docx"),
+                                ("Kevin Le", "KevinLeEssay.docx", "[A1]Essay.docx"),
+                                ("Erin O'Brien", "Erin_O'Brien.pdf", "[A1].pdf"),
+                                ("An Do", "an_do_essay.docx", "[A1]_essay.docx"),
+                                ("Trần Thế Anh", "the_cell.docx", "the_cell.docx")]:
+            self.assertEqual(aa.Anonimizador({"A1": nombre}, False).nombre_archivo(f), sale)
+
+    def test_ocr_palabras_corrientes(self):
+        a = aa.Anonimizador({"A1": "Rose Moore", "A2": "Paul Hart"}, False)
+        t = "When it Rises, More light. Part of the plan."
+        self.assertEqual(a(f"{aa.OCR_INI}{t}{aa.OCR_FIN}")[0], t)
 
     def test_ocr_aproximado(self):
         a = anon()
@@ -173,6 +261,8 @@ def _palabra(rnd):
 
 
 def _nombre(rnd):
+    if rnd.random() < 0.3:
+        return rnd.choice(list(MUNDO))
     partes = [_palabra(rnd).capitalize() for _ in range(rnd.randint(1, 4))]
     if rnd.random() < 0.2:
         partes.insert(rnd.randint(1, len(partes)), rnd.choice(["de", "del", "de la", "i", "y", "San"]))
@@ -219,6 +309,11 @@ def casos_paridad(semilla=20261221, n=150):
               "textos": [t for t, _ in CASOS_FUGA] + [f"{aa.OCR_INI}> Juam Perex lUsersjperez{aa.OCR_FIN}"],
               "archivos": ["TrabajoJuanPerez.pdf", "practicajuanperez.docx", "treball_col·lado.odt",
                            "LUCIA_COLLADO.pdf", "Ștefan.png", "derivando.txt"]}]
+    textos = [t for fs in MUNDO.values() for t in fs] + [t for _, t in SIN_TOCAR]
+    textos += ["tel (555) 123-4567, 07700 900123, +44 20 7946 0958 y 078-05-1120", "do an An Do the Thế"]
+    for alumnos in [{f"A{100 + i}": n for i, n in enumerate(MUNDO)}] + [{"A500": n} for n in MUNDO]:
+        casos.append({"alumnos": alumnos, "nia": False, "textos": textos + [f"{aa.OCR_INI}{t}{aa.OCR_FIN}" for t in textos],
+                      "archivos": [t.replace(" ", "") + "Essay.docx" for t in textos]})
     for _ in range(n):
         alumnos = {f"A{100 + i}": _nombre(rnd) for i in rnd.sample(range(900), rnd.randint(1, 6))}
         nombres = list(alumnos.values())
@@ -261,6 +356,25 @@ class TestPrepararNotasFunciones(unittest.TestCase):
             notas = pn.leer_notas_ia(pn.filas_de_texto(texto))
             self.assertIn("A101", notas, texto)
             self.assertEqual(pn.numero(notas["A101"][0]), 7.5, texto)
+
+    def test_comentarios_con_comas(self):
+        # Con más comas en los comentarios que puntos y coma, A114 acababa siendo un 114
+        for sep in ";\t":
+            t = f"code{sep}grade{sep}comment\n" + "".join(
+                f"A{100 + i}{sep}8.5{sep}Good, clear, well argued, neat, done\n" for i in range(8))
+            notas = pn.leer_notas_ia(pn.filas_de_texto(t))
+            self.assertEqual(notas["A101"], ("8.5", "Good, clear, well argued, neat, done"))
+        notas = pn.leer_notas_ia(pn.filas_de_texto("codigo,nota,comentario\nA101,7,5,Bien, pero corto\nA102,8,Bien\n"))
+        self.assertEqual(notas, {"A101": ("7,5", "Bien, pero corto"), "A102": ("8", "Bien")})
+        notas = pn.leer_notas_ia(pn.filas_de_texto("codigo;nota;comentario\nA101;7,5;Bien; pero corto\n"))
+        self.assertEqual(notas["A101"], ("7,5", "Bien; pero corto"))
+
+    def test_notas_no_numericas(self):
+        for nota, maxima, x in [("7,5", 10, 7.5), ("8.25", 10, 8.25), ("7,5/10", 10, 7.5), ("8 puntos", 10, 8),
+                                ("85%", 100, 85), ("17/20", 20, 17), ("7/10", None, 7),
+                                ("17/20", 10, None), ("85%", 10, None), ("B+", 10, None), ("A1", 10, None),
+                                ("", 10, None), ("NP", 10, None)]:
+            self.assertEqual(pn.leer_nota(nota, maxima), x, (nota, maxima))
 
     def test_vacio_no_falla(self):
         self.assertEqual(pn.leer_notas_ia(pn.filas_de_texto("")), {})
@@ -467,6 +581,27 @@ class TestProgramaCompleto(unittest.TestCase):
         r = self.p.preparar(notas)
         self.assertIn("NO se ha borrado", r.stdout)
         self.assertEqual(len(self.p.tablas()), 1)
+
+    def test_notas_no_numericas_no_borran_la_tabla(self):
+        self.p.anonimizar(self.zip_aules())
+        with self.p.tablas()[0].open(encoding="utf-8-sig") as f:
+            filas = list(csv.DictReader(f, delimiter=";"))
+        hoja = self.p.trabajo / "hoja.csv"
+        hoja.write_text("Identificador,Nombre completo,Calificación,Calificación máxima\n" + "".join(
+            f"Participante {f['id']},{f['alumno']},,\"10,00\"\n" for f in filas), encoding="utf-8")
+        notas = self.p.trabajo / "notas.csv"
+        for mala in ("B+", "85%", "17/20", "14"):
+            notas.write_text("codigo;nota;comentario\n" + "\n".join(
+                f"{f['codigo']};{mala if i == 0 else 7};Bien, claro, ordenado, completo" for i, f in enumerate(filas)),
+                encoding="utf-8")
+            r = self.p.preparar(notas, hoja)
+            self.assertIn("NO se ha borrado la tabla", r.stdout, mala)
+            self.assertEqual(len(self.p.tablas()), 1, mala)
+        notas.write_text(notas.read_text(encoding="utf-8").replace(";14;", ";7;"), encoding="utf-8")
+        self.p.preparar(notas, hoja)
+        self.assertEqual(len(self.p.tablas()), 0)
+        with hoja.with_name("hoja_RELLENA.csv").open(encoding="utf-8-sig") as f:
+            self.assertEqual({x["Calificación"] for x in csv.DictReader(f)}, {"7"})
 
     def test_notas_vacias_no_fallan(self):
         vacio = self.p.trabajo / "vacio.csv"

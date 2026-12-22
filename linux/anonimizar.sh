@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Anonimizador de Aules v1.2 (en pruebas) - lanzador para Linux
+# Anonimizador para Moodle v1.3 (en pruebas) - lanzador para Linux
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 PY="$DIR/.venv/bin/python"
 export ANONIMIZADOR_IDIOMA=es
@@ -12,8 +12,8 @@ if [ ! -x "$PY" ]; then
 fi
 if [ $# -eq 0 ]; then
   echo
-  echo " Arrastra el ZIP de entregas de Aules encima de este icono,"
-  echo " o haz clic derecho en el ZIP > Abrir con > Anonimizar Aules."
+  echo " Arrastra el ZIP de entregas de Moodle encima de este icono,"
+  echo " o haz clic derecho en el ZIP > Abrir con > Anonimizar Moodle."
   pausa; exit 0
 fi
 for f in "$@"; do

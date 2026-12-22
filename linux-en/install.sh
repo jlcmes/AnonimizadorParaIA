@@ -18,7 +18,7 @@ como_admin() {
 }
 
 echo "=================================================="
-echo "   MOODLE ANONYMIZER INSTALLER v1.2"
+echo "   MOODLE ANONYMIZER INSTALLER v1.3"
 echo "   (beta) - LliureX / Ubuntu / Debian"
 echo "=================================================="
 echo

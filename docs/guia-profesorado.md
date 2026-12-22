@@ -1,10 +1,10 @@
-# Anonimizador de Aules: guía para el profesorado
+# Anonimizador para Moodle: guía para el profesorado
 
-Versión 1.2 (en pruebas) · Diciembre de 2026 · [Volver al README](../README.md) · [Guia en valencià](guia-professorat.md)
+Versión 1.3 (en pruebas) · Diciembre de 2026 · [Volver al README](../README.md) · [Guia en valencià](guia-professorat.md)
 
 ## Para qué sirve
 
-El paquete trae dos herramientas. **Anonimizar Aules** quita los nombres y datos personales de las entregas antes de que las subas a una IA para que te ayude a corregir: le das el ZIP de Aules y en un minuto tienes las entregas en texto, con un código aleatorio por alumno (A473, A118…) distinto en cada tarea. **Preparar notas** hace el camino de vuelta: coge las notas que propone la IA, les vuelve a poner el nombre de cada alumno y rellena la hoja de calificaciones de Aules.
+El paquete trae dos herramientas. **Anonimizar Moodle** quita los nombres y datos personales de las entregas antes de que las subas a una IA para que te ayude a corregir: le das el ZIP de Aules y en un minuto tienes las entregas en texto, con un código aleatorio por alumno (A473, A118…) distinto en cada tarea. **Preparar notas** hace el camino de vuelta: coge las notas que propone la IA, les vuelve a poner el nombre de cada alumno y rellena la hoja de calificaciones de Aules.
 
 **Seudonimiza mientras corriges y anonimiza al terminar.** Cuando Preparar notas devuelve los nombres a las notas, destruye la tabla de correspondencia. Desde ese momento, lo que recibió la IA es anónimo.
 
@@ -12,13 +12,13 @@ Por qué hace falta: con la cuenta corporativa `@edu.gva.es`, Copilot funciona b
 
 Todo el proceso se hace en tu ordenador. Ni las entregas originales ni la lista de alumnos salen de él.
 
-Versión 1.2, en pruebas: úsala bajo tu responsabilidad. La guía usa como ejemplo Aules, el Moodle de la GVA, pero sirve para Moodle en general. El formato puede variar según la versión y la configuración: **haz antes una prueba con una tarea de ensayo**.
+Versión 1.3, en pruebas: úsala bajo tu responsabilidad. La guía usa como ejemplo Aules, el Moodle de la GVA, pero sirve para Moodle en general. El formato puede variar según la versión y la configuración: **haz antes una prueba con una tarea de ensayo**.
 
 ## Qué necesitas
 
 - Un ordenador con LliureX o con **Windows 10 u 11**, mejor el tuyo personal. Los equipos gestionados por la Conselleria pueden bloquear la instalación.
 - **Conexión a internet**, solo durante la instalación (se descargan unos 300 MB), y unos 700 MB libres en el disco.
-- El ZIP de tu sistema, descargado de la página de Releases del repositorio en GitHub: `anonimizador-moodle-v1.2-windows.zip` o `anonimizador-moodle-v1.2-linux.zip`.
+- El ZIP de tu sistema, descargado de la página de Releases del repositorio en GitHub: `anonimizador-moodle-v1.3-windows.zip` o `anonimizador-moodle-v1.3-linux.zip`.
 - No necesitas saber programar ni instalar nada a mano: el instalador lo hace todo.
 - Si no puedes instalar nada, usa la [versión web](#versión-web-sin-instalar-nada).
 
@@ -26,14 +26,14 @@ Versión 1.2, en pruebas: úsala bajo tu responsabilidad. La guía usa como ejem
 
 Tardas unos 10 minutos (se descargan unos 300 MB, sobre todo por el OCR) y no tienes que escribir nada. Si ya tenías una versión anterior, descomprime la nueva y ejecuta su instalador; antes, termina con Preparar notas las tareas que tengas a medias (o copia la carpeta PRIVADO de la versión anterior dentro de la nueva), porque sus tablas se quedan en la carpeta antigua.
 
-1. **Descomprime el ZIP.** Botón derecho sobre *anonimizador-moodle-v1.2-windows.zip* → *Extraer todo…* → elige *Documentos* → *Extraer*. No lo ejecutes desde dentro del ZIP sin descomprimir: no funcionará.
-2. **Abre la carpeta** *anonimizador-moodle-v1.2-windows* que se ha creado.
+1. **Descomprime el ZIP.** Botón derecho sobre *anonimizador-moodle-v1.3-windows.zip* → *Extraer todo…* → elige *Documentos* → *Extraer*. No lo ejecutes desde dentro del ZIP sin descomprimir: no funcionará.
+2. **Abre la carpeta** *anonimizador-moodle-v1.3-windows* que se ha creado.
 3. **Doble clic en `instalar.bat`.**
 4. Si aparece **"Windows protegió su PC"**, pulsa *Más información* → *Ejecutar de todas formas*. Sale porque el archivo viene de internet; es normal.
 5. Se abre una **ventana negra**. Espera sin cerrarla. Verás tres pasos:
    1. Busca Python y, si no lo tienes, lo descarga e instala solo.
    2. Instala los componentes que leen Word, LibreOffice, PDF, PowerPoint y Excel, y el OCR.
-   3. Crea en el Escritorio dos iconos: **Anonimizar Aules** y **Preparar notas**.
+   3. Crea en el Escritorio dos iconos: **Anonimizar Moodle** y **Preparar notas**.
 6. Cuando ponga **LISTO**, pulsa una tecla para cerrar.
 
 Si en algún paso sale un mensaje con **\[X\]**, mira la sección *Problemas frecuentes*.
@@ -43,12 +43,12 @@ Si en algún paso sale un mensaje con **\[X\]**, mira la sección *Problemas fre
 También funciona en LliureX y en otras distribuciones basadas en Ubuntu o Debian (el instalador se ha probado en Ubuntu 24.04, pero todavía no en un LliureX real). Solo hay que escribir una orden en la terminal, una vez.
 
 1. **Descomprime el ZIP** en tu carpeta personal, por ejemplo en *Documents*: clic derecho → *Extraer* → *Extraer aquí*.
-2. Entra en la carpeta *anonimizador-moodle-v1.2-linux* con Dolphin, haz clic derecho en un hueco y elige **Abrir terminal aquí** (o una opción parecida). Si no aparece, pulsa **F4**.
+2. Entra en la carpeta *anonimizador-moodle-v1.3-linux* con Dolphin, haz clic derecho en un hueco y elige **Abrir terminal aquí** (o una opción parecida). Si no aparece, pulsa **F4**.
 3. Escribe `bash instalar.sh` y pulsa Intro.
 4. Si te pide la contraseña, es la de tu usuario de LliureX. Al escribirla no se ve nada; es normal.
 5. Espera a que ponga **LISTO** y pulsa Intro.
 
-Se crean los lanzadores **Anonimizar Aules** y **Preparar notas** en el Escritorio y en el menú. Si el Escritorio pregunta si son de confianza, márcalos como ejecutables. Para usarlos, arrastra el archivo sobre el icono, o haz clic derecho en el archivo → **Abrir con** → *Anonimizar Aules* o *Preparar notas*. Se abre una terminal con el progreso.
+Se crean los lanzadores **Anonimizar Moodle** y **Preparar notas** en el Escritorio y en el menú. Si el Escritorio pregunta si son de confianza, márcalos como ejecutables. Para usarlos, arrastra el archivo sobre el icono, o haz clic derecho en el archivo → **Abrir con** → *Anonimizar Moodle* o *Preparar notas*. Se abre una terminal con el progreso.
 
 En los ordenadores del aula puede que tu usuario no tenga permisos de administrador. Si el instalador pide instalar *python3-venv* y no puedes, pide al coordinador TIC que lo instale o usa tu portátil.
 
@@ -63,7 +63,7 @@ Truco: si activas **Envíos anónimos** en la configuración de la tarea (aparta
 
 ## Anonimizar las entregas
 
-1. **Arrastra el ZIP** de Aules y suéltalo encima del icono **Anonimizar Aules** del Escritorio.
+1. **Arrastra el ZIP** de Aules y suéltalo encima del icono **Anonimizar Moodle** del Escritorio.
    Primero pregunta **«¿Leer las imágenes?»**: pulsa Intro (sí) si hay capturas, fotos o PDF escaneados que necesitas corregir; escribe **n** si no hacen falta (mucho más rápido; las imágenes se omiten y no llegan a la IA). En la versión web es la casilla «Anonimizar también las imágenes».
 2. Se abre una ventana negra que muestra cada alumno con su código y cuántos datos ha quitado. Al final pregunta si quieres borrar el ZIP original: responde **s** y pulsa Intro (las entregas siguen en Aules).
 3. Al terminar se abre sola una carpeta llamada como el ZIP terminada en **\_anonimizado**, junto al ZIP. Contiene:
@@ -86,7 +86,7 @@ Cada entrega va identificada por un código (A473, A118...).
 Corrige cada entrega según la rúbrica y devuélveme un archivo notas.csv
 con estas tres columnas, separadas por punto y coma:
 codigo;nota;comentario
-- nota: número sobre 10 con hasta dos decimales.
+- nota: solo un número sobre 10, con hasta dos decimales (sin letras ni %).
 - comentario: dos o tres frases para el alumno, en tono cercano,
   sin saltos de línea y sin punto y coma.
 Una fila por código, todos los códigos. Al final, aparte del archivo,
@@ -108,7 +108,7 @@ Lo hace **Preparar notas**, sin copiar nada a mano. La primera vez activa en la 
 2. En la lista de entregas de Aules, elige **Descargar hoja de calificaciones** en el menú de acciones.
 3. Selecciona los dos archivos a la vez (clic en uno y, con la tecla **Ctrl** pulsada, clic en el otro) y **arrástralos sobre el icono Preparar notas**.
 4. Junto a la hoja de Aules aparece el archivo **…\_RELLENA.csv**, con la nota y el comentario de cada alumno. Ábrelo con Excel o LibreOffice para revisarlo y **ciérralo sin guardar**: si lo guardas, puede cambiar de formato y Aules podría no aceptarlo. Si quieres cambiar una nota, hazlo en Aules después de subir la hoja.
-5. En ese momento el programa **destruye la tabla de correspondencia**: la sobrescribe y la borra. Solo la conserva si la IA ha devuelto códigos que no están en la tabla (señal de que has elegido mal la tarea).
+5. En ese momento el programa **destruye la tabla de correspondencia**: la sobrescribe y la borra. Solo la conserva si hay algo por corregir: códigos que no están en la tabla (señal de que has elegido mal la tarea) o notas que no son un número o pasan de la máxima.
 6. **Revisa las notas.** Si un alumno se ha quedado sin nota o no aparece en la hoja, el programa crea además **notas\_con\_nombres\_….csv** para que no se pierda nada: ponle la nota a mano en Aules.
 7. En Aules elige **Subir hoja de calificaciones**, sube el archivo \_RELLENA.csv y confirma.
 
@@ -121,7 +121,7 @@ Como la tabla ya no existe, si tienes que volver a corregir la misma tarea con l
 La tabla se **destruye sola** al ejecutar Preparar notas. Mientras existe, las entregas anonimizadas y lo que te ha devuelto la IA se pueden relacionar con cada alumno; en cuanto se borra, ya no puede relacionarlas nadie, ni siquiera tú.
 
 - **Cómo se borra:** el programa sobrescribe el archivo con datos aleatorios antes de eliminarlo, para que no se pueda recuperar con programas de recuperación de archivos.
-- **Tablas olvidadas:** si anonimizas una tarea y nunca ejecutas Preparar notas, Anonimizar Aules borra esa tabla automáticamente pasados 30 días.
+- **Tablas olvidadas:** si anonimizas una tarea y nunca ejecutas Preparar notas, Anonimizar Moodle borra esa tabla automáticamente pasados 30 días.
 - **El ZIP de Aules:** al terminar de anonimizar, el programa ofrece borrarlo, porque contiene los nombres y las entregas siguen en Aules.
 - **Dónde está:** en la carpeta PRIVADO, dentro de la carpeta del programa. Por eso no debes mover ni borrar esa carpeta mientras tengas tareas a medias.
 - **En LliureX**, la carpeta PRIVADO solo la puede abrir tu usuario.
@@ -158,6 +158,7 @@ La tabla de correspondencia se guarda **en ese navegador**. Por eso:
 | PDF escaneado o foto de un papel | Lo lee con OCR (desde la v0.5) y te avisa para que revises el texto. La letra manuscrita la lee mal |
 | Formatos antiguos de Office: .doc, .ppt y .xls (los .pptx, .xlsx, .ods, .rar y .7z sí se leen desde la v0.5) | No los convierte; te avisa |
 | Nombres de gente que no ha entregado la tarea (familiares, alumnos de otro grupo) | **No los detecta**: revísalo tú |
+| Apodos que no están en Moodle (*Paco* por *Francisco*) y nombres sueltos en minúsculas | **No los detecta**: revísalo tú |
 
 Los números de 8 cifras (NIA) no se quitan por defecto, porque el programa borraría también cosas como 11111111 en ejercicios de redes. Lo más sencillo es pedir al alumnado que no ponga el NIA en los trabajos.
 

@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title Anonimizador de Aules
+title Anonimizador para Moodle
 set "ANONIMIZADOR_IDIOMA=es"
 
 set "SRC=%~dp0"
@@ -21,7 +21,7 @@ if not defined PYCMD (
 
 if "%~1"=="" (
   echo.
-  echo  Arrastra el ZIP de entregas de Aules encima de este icono.
+  echo  Arrastra el ZIP de entregas de Moodle encima de este icono.
   echo  ^(No hace falta abrirlo con doble clic.^)
   echo.
   pause

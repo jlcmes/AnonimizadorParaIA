@@ -18,7 +18,7 @@ if not exist "%SRC%anonimizar_aules.py" (
 )
 
 echo ==================================================
-echo    MOODLE ANONYMIZER INSTALLER v1.2 (beta)
+echo    MOODLE ANONYMIZER INSTALLER v1.3 (beta)
 echo    Do not close this window until it says DONE
 echo ==================================================
 echo.

@@ -158,6 +158,16 @@ EN = {
       "List with names: {}",
     "SIN NOTA DE LA IA: corrígelo a mano":
       "NO GRADE FROM THE AI: grade it by hand",
+    "   [!] Notas que no son un número sobre la calificación máxima (letras, 85%, 17/20...).":
+        "   [!] Grades that are not a number out of the maximum grade (letters, 85%, 17/20...).",
+    "       NO se han puesto en la hoja: ":
+        "       They have NOT been written to the worksheet: ",
+    "\n[!] NO se ha borrado la tabla porque hay notas por corregir (mira los avisos de arriba).":
+        "\n[!] The code table has NOT been deleted because some grades need fixing (see the warnings above).",
+    "    Pide a la IA las notas solo con números, sobre la calificación máxima de la":
+        "    Ask the AI for grades as plain numbers, out of the assignment's maximum",
+    "    tarea, y vuelve a ejecutar Preparar notas.":
+        "    grade, and run Prepare grades again.",
     "       sobre otra escala?): ":
       "       use a different scale?): ",
     "   [!] Notas mayores que la calificación máxima de la tarea (¿la IA ha puntuado":

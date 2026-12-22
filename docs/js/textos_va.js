@@ -30,6 +30,10 @@ export const VA = {
     "notas_con_nombres_{}.csv",
   "SIN NOTA DE LA IA: corrígelo a mano":
     "SENSE NOTA DE LA IA: corregeix-lo a mà",
+  "<span class=\"error\">[!] Notas que no son un número sobre la calificación máxima (letras, 85%, 17/20...). NO se han puesto en la hoja: {}</span>":
+    "<span class=\"error\">[!] Notes que no són un número sobre la qualificació màxima (lletres, 85%, 17/20...). NO s'han posat en el full: {}</span>",
+  "<span class='error'>[!] NO se ha borrado la tabla porque hay notas por corregir. Pide a la IA las notas solo con números, sobre la calificación máxima de la tarea, y repite este paso.</span>":
+    "<span class='error'>[!] NO s'ha esborrat la taula perquè hi ha notes per corregir. Demana a la IA les notes només amb números, sobre la qualificació màxima de la tasca, i repeteix este pas.</span>",
   "<span class=\"error\">[!] Notas mayores que la calificación máxima de la tarea (¿la IA ha puntuado sobre otra escala?): {}</span>":
     "<span class=\"error\">[!] Notes majors que la qualificació màxima de la tasca (la IA ha puntuat sobre una altra escala?): {}</span>",
   "[!] No encontrados en la hoja de Moodle: {}":

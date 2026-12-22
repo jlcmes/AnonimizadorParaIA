@@ -1,14 +1,14 @@
 # Tutorial: corregir una tarea de Aules con ayuda de la IA sin dar datos del alumnado
 
-*[Versió en valencià](TUTORIAL_va.md)*
+*[Versió en valencià](TUTORIAL_va.md) · [English version](TUTORIAL_en.md)*
 
 Este tutorial sigue un ejemplo real de principio a fin: una práctica de 4 alumnos que se corrige con ayuda de una IA sin que la IA vea ningún nombre. No hace falta saber de informática.
 
-![Los cinco pasos: Aules, Anonimizar Aules, IA, Preparar notas y Aules](tutorial/00_flujo_es.png)
+![Los cinco pasos: Aules, Anonimizar Moodle, IA, Preparar notas y Aules](tutorial/00_flujo_es.png)
 
 **La idea en una frase:** el programa quita los nombres antes de que la IA vea nada, y se los vuelve a poner a las notas al final. Los nombres nunca salen de tu ordenador.
 
-> ⚠️ **Versión 1.2, en pruebas.** Úsala bajo tu responsabilidad y revisa siempre lo que subes a la IA. El ejemplo usa Aules, pero sirve igual para cualquier Moodle; el formato puede variar según la versión, así que haz antes una prueba.
+> ⚠️ **Versión 1.3, en pruebas.** Úsala bajo tu responsabilidad y revisa siempre lo que subes a la IA. El ejemplo usa Aules, pero sirve igual para cualquier Moodle; el formato puede variar según la versión, así que haz antes una prueba.
 
 > 💻 **¿No puedes instalar programas?** Usa la **versión web**: la página https://jlcmes.github.io/MoodleAnonymizer/ hace lo mismo dentro del navegador, sin instalar nada y sin enviar nada a internet. Los pasos son los mismos; en vez de arrastrar los archivos sobre los iconos del Escritorio, los arrastras sobre la página, y el texto anonimizado lo ves en la propia página y lo descargas con un botón. Hay que anonimizar y preparar las notas en el mismo ordenador y navegador, y **no en una ventana privada o de incógnito** (al cerrarla se perdería la tabla). La web no puede borrar el ZIP de Aules: bórralo tú.
 
@@ -28,7 +28,7 @@ Con más alumnos o con otros tipos de archivo se hace exactamente igual.
 
 ### En Windows
 
-1. Descarga **`anonimizador-moodle-v1.2-windows.zip`** de la página de [Releases](../../releases/latest).
+1. Descarga **`anonimizador-moodle-v1.3-windows.zip`** de la página de [Releases](../../releases/latest).
 2. Clic derecho sobre el ZIP → **Extraer todo…** → **Extraer**. Es importante descomprimirlo: si lo abres sin extraer, no funciona.
 3. En la carpeta extraída, doble clic en **`instalar.bat`**.
    - Si aparece *«Windows protegió su PC»*, pulsa **Más información** y luego **Ejecutar de todas formas**.
@@ -36,11 +36,11 @@ Con más alumnos o con otros tipos de archivo se hace exactamente igual.
 
 ![Instalador terminado](tutorial/01_instalador.png)
 
-Al terminar tendrás dos iconos nuevos en el Escritorio: **Anonimizar Aules** y **Preparar notas**.
+Al terminar tendrás dos iconos nuevos en el Escritorio: **Anonimizar Moodle** y **Preparar notas**.
 
 ### En LliureX
 
-1. Descarga **`anonimizador-moodle-v1.2-linux.zip`** de [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en *Documentos* (clic derecho → **Extraer aquí**).
+1. Descarga **`anonimizador-moodle-v1.3-linux.zip`** de [Releases](../../releases/latest) y descomprímelo en tu carpeta personal, por ejemplo en *Documentos* (clic derecho → **Extraer aquí**).
 2. Entra en la carpeta, clic derecho en un hueco → **Abrir terminal aquí** o una opción parecida (o pulsa **F4** en Dolphin).
 3. Escribe `bash instalar.sh` y pulsa Intro. Si te pide la contraseña, es la de tu usuario (al escribirla no se ve nada).
 4. Cuando ponga **LISTO**, tendrás los mismos dos iconos en el Escritorio. Si preguntan si son de confianza, elige **Confiar y ejecutar**.
@@ -61,9 +61,9 @@ En el ejemplo, el ZIP se llama `SMR1-Práctica 3 Redes-48213.zip`.
 
 ## Paso 2 · Anonimiza
 
-**Arrastra el ZIP** y suéltalo encima del icono **Anonimizar Aules**:
+**Arrastra el ZIP** y suéltalo encima del icono **Anonimizar Moodle**:
 
-![Arrastrar el ZIP sobre Anonimizar Aules](tutorial/02_escritorio.png)
+![Arrastrar el ZIP sobre Anonimizar Moodle](tutorial/02_escritorio.png)
 
 Primero te hace una pregunta: **¿Leer las imágenes?** Si las entregas tienen capturas de pantalla, fotos o PDF escaneados que necesitas corregir, pulsa **Intro** (sí): se anonimizan también, pero tarda más. Si son solo texto o no te hacen falta, escribe **n** y pulsa Intro: irá mucho más rápido y las imágenes no se envían a la IA (se omiten).
 
@@ -92,7 +92,7 @@ Así queda la entrega de Lucía, la alumna de ejemplo:
 - La captura no se envía: se envía solo su texto.
 - Si un alumno nombra a un compañero que también ha entregado la tarea (*«He trabajado con Hugo»*), Hugo también se cambia por su código.
 
-**Ábrelo y repásalo por encima** (en Windows, clic derecho → *Abrir con* → *Bloc de notas*; en LliureX, con Kate). Mira sobre todo las portadas. El programa no puede saber el nombre de alguien que no ha entregado la tarea, como un familiar o un alumno de otro grupo.
+**Ábrelo y repásalo por encima** (en Windows, clic derecho → *Abrir con* → *Bloc de notas*; en LliureX, con Kate). Mira sobre todo las portadas. El programa no puede saber el nombre de alguien que no ha entregado la tarea, como un familiar o un alumno de otro grupo, ni un apodo que no esté en Moodle (*Paco* por *Francisco*).
 
 ## Paso 4 · Pide a la IA que corrija
 
@@ -110,7 +110,7 @@ Cada entrega va identificada por un código (A338, A614...).
 Corrige cada entrega según la rúbrica y devuélveme un archivo notas.csv
 con estas tres columnas, separadas por punto y coma:
 codigo;nota;comentario
-- nota: número sobre 10 con hasta dos decimales.
+- nota: solo un número sobre 10, con hasta dos decimales (sin letras ni %).
 - comentario: dos o tres frases para el alumno, en tono cercano,
   sin saltos de línea y sin punto y coma.
 Una fila por código, todos los códigos. Al final, aparte del archivo,
@@ -216,6 +216,7 @@ Solo para instalar (o, en la versión web, para abrir la página) y para hablar 
 | Al hacer doble clic en un icono sale *«Arrastra…»* | Los iconos no se abren con doble clic: hay que **arrastrar** los archivos encima. |
 | *«Este ZIP no parece una descarga de Aules»* | Descarga otra vez las entregas con **Descargar todas las entregas**, sin descomprimir el ZIP. |
 | *«Notas mayores que la calificación máxima»* | La IA ha puntuado sobre otra escala (por ejemplo, sobre 10 en una tarea sobre 100). Pídele las notas sobre la escala de la tarea, o corrígelas en Aules. |
+| *«Notas que no son un número»* | La IA ha puesto letras, porcentajes o notas como 17/20. Esos alumnos se quedan sin nota en la hoja y la tabla no se borra. Pide las notas otra vez solo con números y repite el paso. |
 | *«Revisa a mano»* | Hay archivos que conviene mirar: textos leídos de imágenes o formatos que no ha podido leer. Corrige esos a mano. |
 | *«No he encontrado notas con códigos»* | La IA no ha devuelto el formato pedido. Pídele otra vez el `notas.csv` con las columnas `codigo;nota;comentario`. |
 | *«Ninguna tabla de PRIVADO contiene estos códigos»* o *«No hay ninguna tabla en la carpeta PRIVADO»* | Ya se usó Preparar notas con esta tarea, la anonimizaste otra vez después de corregir, o has instalado una versión nueva en otra carpeta. Empieza de nuevo desde el paso 2. |

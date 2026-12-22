@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 chcp 65001 >nul
-title Preparar notas - Anonimizador de Aules
+title Preparar notas - Anonimizador para Moodle
 set "ANONIMIZADOR_IDIOMA=es"
 
 set "SRC=%~dp0"
@@ -22,7 +22,7 @@ if not defined PYCMD (
 if "%~1"=="" (
   echo.
   echo  Arrastra encima, a la vez, el archivo de notas que te dio la IA
-  echo  y, si quieres, la hoja de calificaciones descargada de Aules.
+  echo  y, si quieres, la hoja de calificaciones descargada de Moodle.
   echo.
   pause
   exit /b 0

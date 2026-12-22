@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
-Genera los PDF del tutorial a partir de TUTORIAL.md y TUTORIAL_va.md:
-    Tutorial_anonimizador_aules.pdf
-    Tutorial_anonimizador_aules_va.pdf
+Genera los PDF del tutorial a partir de TUTORIAL.md, TUTORIAL_va.md y TUTORIAL_en.md:
+    Tutorial_anonimizador_moodle.pdf
+    Tutorial_anonimizador_moodle_va.pdf
+    Tutorial_moodle_anonymizer_en.pdf
 
 Necesita pypandoc_binary y playwright con Chrome o Chromium.
 Uso (desde la raíz del repositorio):  python3 herramientas/crear_pdf_tutorial.py
@@ -43,8 +44,8 @@ a { color: #1d4f8f; text-decoration: none; }
 
 def preparar_md(texto: str) -> str:
     # Enlaces que solo funcionan dentro de GitHub: se dejan como texto
-    texto = re.sub(r"\[([^\]]+)\]\(\.\./\.\./releases/latest\)", r"**\1** (en GitHub)", texto)
-    texto = re.sub(r"\*\[(Versió en valencià|Versión en castellano)\]\([^)]*\)\*\n", "", texto)
+    texto = re.sub(r"\[([^\]]+)\]\(\.\./\.\./releases/latest\)", r"**\1** (GitHub)", texto)
+    texto = re.sub(r"^\*\[(Versió en valencià|Versión en castellano|English version)\].*\*\n", "", texto, flags=re.M)
     texto = re.sub(r"\[([^\]]+)\]\((docs/[^)]+)\)", r"*\1*", texto)
     return texto
 
@@ -75,5 +76,6 @@ def crear(md: str, pdf: str, lang: str):
 
 
 if __name__ == "__main__":
-    crear("TUTORIAL.md", "Tutorial_anonimizador_aules.pdf", "es")
-    crear("TUTORIAL_va.md", "Tutorial_anonimizador_aules_va.pdf", "ca")
+    crear("TUTORIAL.md", "Tutorial_anonimizador_moodle.pdf", "es")
+    crear("TUTORIAL_va.md", "Tutorial_anonimizador_moodle_va.pdf", "ca")
+    crear("TUTORIAL_en.md", "Tutorial_moodle_anonymizer_en.pdf", "en")

@@ -1,16 +1,16 @@
 # Tutorial: corregir una tasca d'Aules amb ajuda de la IA sense donar dades de l'alumnat
 
-*[Versión en castellano](TUTORIAL.md)*
+*[Versión en castellano](TUTORIAL.md) · [English version](TUTORIAL_en.md)*
 
 Este tutorial seguix un exemple real de principi a fi: una pràctica de 4 alumnes que es corregix amb ajuda d'una IA sense que la IA veja cap nom. No cal saber d'informàtica.
 
-![Els cinc passos: Aules, Anonimizar Aules, IA, Preparar notas i Aules](tutorial/00_flujo_va.png)
+![Els cinc passos: Aules, Anonimizar Moodle, IA, Preparar notas i Aules](tutorial/00_flujo_va.png)
 
 **La idea en una frase:** el programa lleva els noms abans que la IA veja res, i els torna a posar a les notes al final. Els noms no ixen mai del teu ordinador.
 
-> ⚠️ **Versió 1.2, en proves.** Utilitza-la sota la teua responsabilitat i revisa sempre el que puges a la IA. L'exemple usa Aules, però servix igual per a qualsevol Moodle; el format pot variar segons la versió, així que fes abans una prova.
+> ⚠️ **Versió 1.3, en proves.** Utilitza-la sota la teua responsabilitat i revisa sempre el que puges a la IA. L'exemple usa Aules, però servix igual per a qualsevol Moodle; el format pot variar segons la versió, així que fes abans una prova.
 
-Els noms de les icones (*Anonimizar Aules*, *Preparar notas*) i els missatges del programa estan en castellà; en este tutorial els escrivim tal com apareixen en pantalla.
+Els noms de les icones (*Anonimizar Moodle*, *Preparar notas*) i els missatges del programa estan en castellà; en este tutorial els escrivim tal com apareixen en pantalla.
 
 > 💻 **No pots instal·lar programes?** Usa la **versió web**: la pàgina https://jlcmes.github.io/MoodleAnonymizer/ fa el mateix dins del navegador, sense instal·lar res i sense enviar res a internet. Els passos són els mateixos; en compte d'arrossegar els fitxers sobre les icones de l'Escriptori, els arrossegues sobre la pàgina, i el text anonimitzat el veus en la mateixa pàgina i el descarregues amb un botó. Cal anonimitzar i preparar les notes en el mateix ordinador i navegador, i **no en una finestra privada o d'incògnit** (en tancar-la es perdria la taula). La web no pot esborrar el ZIP d'Aules: esborra'l tu.
 
@@ -30,7 +30,7 @@ Amb més alumnes o amb altres tipus de fitxer es fa exactament igual.
 
 ### En Windows
 
-1. Descarrega **`anonimizador-moodle-v1.2-windows.zip`** de la pàgina de [Releases](../../releases/latest).
+1. Descarrega **`anonimizador-moodle-v1.3-windows.zip`** de la pàgina de [Releases](../../releases/latest).
 2. Clic dret sobre el ZIP → **Extraer todo…** → **Extraer** (si el teu Windows està en valencià, **Extrau-ho tot…** → **Extrau**). És important descomprimir-lo: si l'obris sense extraure'l, no funciona.
 3. En la carpeta extreta, doble clic en **`instalar.bat`**.
    - Si apareix l'avís «Windows protegió su PC» («Windows ha protegit l'ordinador»), prem **Más información** (*Més informació*) i després **Ejecutar de todas formas** (*Executa igualment*).
@@ -38,11 +38,11 @@ Amb més alumnes o amb altres tipus de fitxer es fa exactament igual.
 
 ![Instal·lador acabat](tutorial/01_instalador.png)
 
-En acabar tindràs dues icones noves a l'Escriptori: **Anonimizar Aules** i **Preparar notas**.
+En acabar tindràs dues icones noves a l'Escriptori: **Anonimizar Moodle** i **Preparar notas**.
 
 ### En LliureX
 
-1. Descarrega **`anonimizador-moodle-v1.2-linux.zip`** de [Releases](../../releases/latest) i descomprimix-lo en la teua carpeta personal, per exemple en *Documents* (clic dret → **Extrau ací**).
+1. Descarrega **`anonimizador-moodle-v1.3-linux.zip`** de [Releases](../../releases/latest) i descomprimix-lo en la teua carpeta personal, per exemple en *Documents* (clic dret → **Extrau ací**).
 2. Entra en la carpeta, clic dret en un buit → **Obri un terminal ací** o una opció semblant (o prem **F4** en Dolphin).
 3. Escriu `bash instalar.sh` i prem Intro. Si et demana la contrasenya, és la del teu usuari (en escriure-la no es veu res).
 4. Quan pose **LISTO**, tindràs les mateixes dues icones a l'Escriptori. Si pregunten si són de confiança, tria **Confia i executa**.
@@ -63,9 +63,9 @@ En l'exemple, el ZIP es diu `SMR1-Práctica 3 Redes-48213.zip`.
 
 ## Pas 2 · Anonimitza
 
-**Arrossega el ZIP** i deixa'l anar damunt de la icona **Anonimizar Aules**:
+**Arrossega el ZIP** i deixa'l anar damunt de la icona **Anonimizar Moodle**:
 
-![Arrossegar el ZIP sobre Anonimizar Aules](tutorial/02_escritorio.png)
+![Arrossegar el ZIP sobre Anonimizar Moodle](tutorial/02_escritorio.png)
 
 Primer et fa una pregunta: **¿Leer las imágenes?** (llegir les imatges). Si els lliuraments tenen captures de pantalla, fotos o PDF escanejats que necessites corregir, prem **Intro** (sí): també s'anonimitzen, però tarda més. Si només són text o no et fan falta, escriu **n** i prem Intro: anirà molt més ràpid i les imatges no s'envien a la IA (s'ometen).
 
@@ -94,7 +94,7 @@ Així queda el lliurament de Lucía, l'alumna d'exemple:
 - La captura no s'envia: s'envia només el seu text.
 - Si un alumne anomena un company que també ha lliurat la tasca («He trabajado con Hugo»), Hugo també es canvia pel seu codi.
 
-**Obri'l i repassa'l per damunt** (en Windows, clic dret → *Obri amb* → *Bloc de notes*; en LliureX, amb Kate). Mira sobretot les portades. El programa no pot saber el nom d'algú que no ha lliurat la tasca, com un familiar o un alumne d'un altre grup.
+**Obri'l i repassa'l per damunt** (en Windows, clic dret → *Obri amb* → *Bloc de notes*; en LliureX, amb Kate). Mira sobretot les portades. El programa no pot saber el nom d'algú que no ha lliurat la tasca, com un familiar o un alumne d'un altre grup, ni un malnom que no estiga en Moodle (*Paco* per *Francisco*).
 
 ## Pas 4 · Demana a la IA que corregisca
 
@@ -112,7 +112,7 @@ Cada lliurament està identificat per un codi (A338, A614...).
 Corregix cada lliurament segons la rúbrica i torna'm un fitxer notas.csv
 amb estes tres columnes, separades per punt i coma, amb estos noms exactes:
 codigo;nota;comentario
-- nota: número sobre 10 amb fins a dos decimals.
+- nota: només un número sobre 10, amb fins a dos decimals (sense lletres ni %).
 - comentario: dues o tres frases per a l'alumne, en valencià i en to proper,
   sense salts de línia i sense punt i coma.
 Una fila per codi, tots els codis. Al final, a banda del fitxer,
@@ -222,6 +222,7 @@ Els missatges del programa apareixen en castellà; ací els tens tal com ixen en
 | En fer doble clic en una icona ix *«Arrastra…»* | Les icones no s'obrin amb doble clic: cal **arrossegar** els fitxers damunt. |
 | *«Este ZIP no parece una descarga de Aules»* | Torna a descarregar els lliuraments amb l'opció de descarregar-los tots, sense descomprimir el ZIP. |
 | *«Notas mayores que la calificación máxima»* | La IA ha puntuat sobre una altra escala (per exemple, sobre 10 en una tasca sobre 100). Demana-li les notes sobre l'escala de la tasca, o corregix-les en Aules. |
+| *«Notas que no son un número»* | La IA ha posat lletres, percentatges o notes com 17/20. Eixos alumnes es queden sense nota en el full i la taula no s'esborra. Demana les notes una altra vegada només amb números i repetix el pas. |
 | *«Revisa a mano»* | Hi ha fitxers que convé mirar: textos llegits d'imatges o formats que no ha pogut llegir. Corregix-los a mà. |
 | *«No he encontrado notas con códigos»* | La IA no ha tornat el format demanat. Torna a demanar-li el `notas.csv` amb les columnes `codigo;nota;comentario`. |
 | *«Ninguna tabla de PRIVADO contiene estos códigos»* o *«No hay ninguna tabla en la carpeta PRIVADO»* | Ja s'ha usat Preparar notas amb esta tasca, l'has anonimitzada una altra vegada després de corregir, o has instal·lat una versió nova en una altra carpeta. Comença de nou des del pas 2. |

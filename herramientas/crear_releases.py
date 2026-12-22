@@ -20,8 +20,8 @@ VERSION = re.search(r'__version__ = "([^"]+)"',
 DIST = RAIZ / "dist"
 CODIGO = sorted((RAIZ / "src").glob("*.py"))
 COMUNES = [RAIZ / "README.md", RAIZ / "LICENSE", RAIZ / "docs" / "guia-profesorado.md", RAIZ / "docs" / "guia-professorat.md",
-           RAIZ / "Tutorial_anonimizador_aules.pdf", RAIZ / "Tutorial_anonimizador_aules_va.pdf"] + CODIGO
-COMUNES_EN = [RAIZ / "README.md", RAIZ / "LICENSE"] + CODIGO
+           RAIZ / "Tutorial_anonimizador_moodle.pdf", RAIZ / "Tutorial_anonimizador_moodle_va.pdf"] + CODIGO
+COMUNES_EN = [RAIZ / "README.md", RAIZ / "LICENSE", RAIZ / "Tutorial_moodle_anonymizer_en.pdf"] + CODIGO
 
 
 def añadir(z: zipfile.ZipFile, origen: Path, destino: str, ejecutable=False):

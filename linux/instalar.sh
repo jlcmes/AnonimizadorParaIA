@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instalador del Anonimizador de Aules v1.2 (en pruebas) para LliureX
+# Instalador del Anonimizador para Moodle v1.3 (en pruebas) para LliureX
 # (y otras distribuciones basadas en Ubuntu/Debian).
 # Uso: abre una terminal en esta carpeta y escribe:   bash instalar.sh
 
@@ -22,7 +22,7 @@ como_admin() {
 }
 
 echo "=================================================="
-echo "   INSTALADOR DEL ANONIMIZADOR DE AULES v1.2"
+echo "   INSTALADOR DEL ANONIMIZADOR PARA MOODLE v1.3"
 echo "   (en pruebas) - LliureX / Ubuntu / Debian"
 echo "=================================================="
 echo
@@ -97,12 +97,13 @@ DESKTOP
   chmod +x "$1"
 }
 
-escribir_lanzador "$APPS/anonimizar-aules.desktop" "Anonimizar Aules" "anonimizar.sh" \
+rm -f "$APPS/anonimizar-aules.desktop"                          # nombre del icono hasta la v1.2
+escribir_lanzador "$APPS/anonimizar-moodle.desktop" "Anonimizar Moodle" "anonimizar.sh" \
   "document-encrypt" "application/zip;application/x-zip-compressed;" \
-  "Anonimiza el ZIP de entregas de Aules"
+  "Anonimiza el ZIP de entregas de Moodle"
 escribir_lanzador "$APPS/preparar-notas.desktop" "Preparar notas" "preparar_notas.sh" \
   "x-office-spreadsheet" "text/csv;text/markdown;text/plain;" \
-  "Pone los nombres a las notas de la IA y rellena la hoja de Aules"
+  "Pone los nombres a las notas de la IA y rellena la hoja de Moodle"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS" >/dev/null 2>&1
 
 # Copia en el Escritorio (Plasma de LliureX, GNOME, etc.)
@@ -111,7 +112,8 @@ if [ -z "$ESCRITORIO" ] || [ "$ESCRITORIO" = "$HOME" ]; then
   for d in "$HOME/Escriptori" "$HOME/Escritorio" "$HOME/Desktop"; do [ -d "$d" ] && ESCRITORIO="$d" && break; done
 fi
 if [ -n "$ESCRITORIO" ] && [ -d "$ESCRITORIO" ] && [ "$ESCRITORIO" != "$HOME" ]; then
-  for f in anonimizar-aules.desktop preparar-notas.desktop; do
+  rm -f "$ESCRITORIO/anonimizar-aules.desktop"
+  for f in anonimizar-moodle.desktop preparar-notas.desktop; do
     cp "$APPS/$f" "$ESCRITORIO/$f" && chmod +x "$ESCRITORIO/$f"
     command -v gio >/dev/null 2>&1 && gio set "$ESCRITORIO/$f" metadata::trusted true >/dev/null 2>&1
   done
@@ -123,8 +125,8 @@ fi
 echo
 echo "=================================================="
 echo "   LISTO"
-echo "   1. Arrastra el ZIP de Aules sobre 'Anonimizar Aules'"
-echo "      (o clic derecho en el ZIP > Abrir con > Anonimizar Aules)."
+echo "   1. Arrastra el ZIP de Moodle sobre 'Anonimizar Moodle'"
+echo "      (o clic derecho en el ZIP > Abrir con > Anonimizar Moodle)."
 echo "   2. Arrastra las notas de la IA sobre 'Preparar notas'."
 echo "=================================================="
 pausa

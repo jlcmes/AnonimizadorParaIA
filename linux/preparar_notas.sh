@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Preparar notas v1.2 (en pruebas) - lanzador para Linux
+# Preparar notas v1.3 (en pruebas) - lanzador para Linux
 DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 PY="$DIR/.venv/bin/python"
 export ANONIMIZADOR_IDIOMA=es
@@ -13,7 +13,7 @@ fi
 if [ $# -eq 0 ]; then
   echo
   echo " Arrastra encima, a la vez, el archivo de notas que te dio la IA"
-  echo " y, si quieres, la hoja de calificaciones descargada de Aules."
+  echo " y, si quieres, la hoja de calificaciones descargada de Moodle."
   pausa; exit 0
 fi
 "$PY" "$SRC/preparar_notas.py" "$@"

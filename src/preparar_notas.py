@@ -32,7 +32,7 @@ from pathlib import Path
 
 from idioma import L, argumentos, carpeta_privada
 
-__version__ = "1.2"  # versión en pruebas
+__version__ = "1.3"  # versión en pruebas
 SCRIPT_DIR = Path(__file__).resolve().parent
 PRIVADO_DIR = carpeta_privada(SCRIPT_DIR)
 RE_CODIGO = re.compile(r"\b(?:A\d{3}|P\d+)\b", re.I)
@@ -106,6 +106,16 @@ def elegir(opciones, texto):
 # --------------------------------------------------------------------------
 # Lectura de tablas (CSV con ; , o tabulador, o tabla Markdown)
 # --------------------------------------------------------------------------
+def delimitador(texto: str) -> str:
+    """El separador se mira junto al primer código (A101;7,5;...) o en la cabecera: los
+    comentarios pueden llevar más comas que separadores tiene el archivo."""
+    m = re.search(r"^[^\w\n]*(?:A\d{3}|P\d+)[^\w\n;,\t]*([;,\t])", texto, flags=re.M | re.I)
+    if m:
+        return m.group(1)
+    cabecera = next((l for l in texto.splitlines() if l.strip()), "")
+    return max([";", ",", "\t"], key=cabecera.count)
+
+
 def filas_de_texto(texto: str):
     texto = re.sub(r"^\s*```[a-zA-Z]*\s*$", "", texto, flags=re.M)
     lineas_md = [l for l in texto.splitlines() if l.strip().startswith("|")]
@@ -117,9 +127,19 @@ def filas_de_texto(texto: str):
                 continue
             filas.append(celdas)
         return filas
-    muestra = "\n".join(texto.splitlines()[:5])
-    delim = max([";", ",", "\t"], key=muestra.count)
-    return [f for f in csv.reader(io.StringIO(texto.strip()), delimiter=delim) if any(c.strip() for c in f)]
+    delim = delimitador(texto)
+    filas = [f for f in csv.reader(io.StringIO(texto.strip()), delimiter=delim) if any(c.strip() for c in f)]
+    return filas if es_hoja_aules(filas) else [recomponer(f, len(filas[0]), delim) for f in filas]
+
+
+def recomponer(f, n: int, delim: str):
+    """Fila con más celdas que la cabecera: la IA no ha puesto comillas a una nota con
+    coma decimal (A101,7,5,Bien) o a un comentario que lleva el separador."""
+    if n < 2 or len(f) <= n:
+        return f
+    if delim == "," and all(re.fullmatch(r"\s*\d+\s*", c) for c in f[1:3]):
+        f = [f[0], f"{f[1].strip()},{f[2].strip()}", *f[3:]]
+    return [*f[:n - 1], delim.join(f[n - 1:])]
 
 
 def columna(cabecera, claves, evitar=()):
@@ -164,6 +184,19 @@ def leer_notas_ia(filas):
 def numero(nota: str):
     m = re.search(r"-?\d+(?:[.,]\d+)?", nota or "")
     return float(m.group(0).replace(",", ".")) if m else None
+
+
+def leer_nota(nota: str, maxima=None):
+    """El número de una nota (7,5 | 7.5 | 7,5/10 | 8 puntos), o None si no se puede pasar a
+    Moodle tal cual: letras (B+), porcentajes o notas sobre otra escala (17/20)."""
+    m = re.fullmatch(r"\s*(-?\d+(?:[.,]\d+)?)\s*(?:/\s*(\d+(?:[.,]\d+)?)|(%)|(?:p|pt|pts|punt|punts|puntos?|points?)\.?)?\s*",
+                     nota or "", flags=re.I)
+    if not m:
+        return None
+    sobre = 100.0 if m.group(3) else numero(m.group(2))
+    if sobre is not None and maxima is not None and sobre != maxima:
+        return None
+    return numero(m.group(1))
 
 
 def formato(x: float, coma: bool) -> str:
@@ -265,6 +298,7 @@ def main():
         print(L("[!] Códigos de la IA que no están en la tabla:"), ", ".join(desconocidos))
 
     # 1) Hoja de calificaciones de Moodle rellena
+    por_encima, no_validas = [], []
     no_encontrados = []
     if hoja:
         filas = hoja
@@ -287,7 +321,6 @@ def main():
             por_nombre.setdefault(clave_nombre(a), []).append(c)
         encontrados = set()
         rellenas = 0
-        por_encima = []
         for f in filas[1:]:
             mp = re.search(r"(\d+)", f[0]) if f else None
             nombre_fila = clave_nombre(f[inom]) if inom < len(f) else ""
@@ -304,11 +337,13 @@ def main():
             if cod not in notas:
                 continue
             nota, com = notas[cod]
-            x = numero(nota)
+            maxima = numero(f[imax]) if imax is not None and imax < len(f) else None
+            x = leer_nota(nota, maxima)
+            if x is None and nota:
+                no_validas.append(f"{tabla[cod]} ({nota})")
             if x is not None and inota < len(f):
                 f[inota] = formato(x, coma)
                 rellenas += 1
-                maxima = numero(f[imax]) if imax is not None and imax < len(f) else None
                 if maxima is not None and x > maxima:
                     por_encima.append(f"{tabla[cod]} ({nota} > {f[imax]})")
             if icom is not None and com and icom < len(f):
@@ -326,6 +361,9 @@ def main():
         if por_encima:
             print(L("   [!] Notas mayores que la calificación máxima de la tarea (¿la IA ha puntuado"))
             print(L("       sobre otra escala?): ") + "; ".join(por_encima))
+        if no_validas:
+            print(L("   [!] Notas que no son un número sobre la calificación máxima (letras, 85%, 17/20...)."))
+            print(L("       NO se han puesto en la hoja: ") + "; ".join(no_validas))
 
     # 2) Listado con nombres: solo si no hay hoja de Moodle o si algo no ha
     #    podido ir a la hoja (para que no se pierda nada al borrar la tabla)
@@ -351,6 +389,10 @@ def main():
         if desconocidos:
             print(L("\n[!] NO se ha borrado la tabla porque la IA devolvió códigos que no están en ella."))
             print(L("    Comprueba que es la tarea correcta y vuelve a ejecutar Preparar notas."))
+        elif no_validas or por_encima:
+            print(L("\n[!] NO se ha borrado la tabla porque hay notas por corregir (mira los avisos de arriba)."))
+            print(L("    Pide a la IA las notas solo con números, sobre la calificación máxima de la"))
+            print(L("    tarea, y vuelve a ejecutar Preparar notas."))
         else:
             borrado_seguro(ruta_tabla)
             print(L("\nTabla de correspondencia {} BORRADA (sobrescrita y eliminada).", ruta_tabla.name))
